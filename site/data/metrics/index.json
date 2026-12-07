@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T03:38:42+00:00",
+  "generated": "2026-12-07T03:47:27+00:00",
   "metrics": [
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -98,22 +98,76 @@
       "updated": "2026-12-07T03:26:50+00:00"
     },
     {
-      "description": "Resident population, July 1 estimate (Census Population Estimates Program).",
+      "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
+      "format": "currency",
+      "id": "median_home_value_acs",
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
+      "name": "Median home value (owner-reported, Census)",
+      "short": "Home value (Census)",
+      "source": "census-acs",
+      "unit": "USD",
+      "updated": "2026-12-07T03:47:27+00:00"
+    },
+    {
+      "description": "Median household income in the past 12 months (ACS B19013).",
+      "format": "currency",
+      "id": "median_household_income",
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
+      "name": "Median household income",
+      "short": "Median income",
+      "source": "census-acs",
+      "unit": "USD",
+      "updated": "2026-12-07T03:47:27+00:00"
+    },
+    {
+      "description": "Total population (ACS table B01003).",
       "format": "number",
       "id": "population",
       "levels": {
         "county": [
-          "2025"
+          "2024"
         ],
         "state": [
-          "2025"
+          "2024"
         ]
       },
       "name": "Population",
       "short": "Population",
       "source": "census-acs",
       "unit": "people",
-      "updated": "2026-12-07T03:38:57+00:00"
+      "updated": "2026-12-07T03:47:27+00:00"
+    },
+    {
+      "description": "Share of people below the federal poverty line (ACS B17001).",
+      "format": "percent",
+      "id": "poverty_rate",
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
+      "name": "Poverty rate",
+      "short": "Poverty rate",
+      "source": "census-acs",
+      "unit": "%",
+      "updated": "2026-12-07T03:47:27+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
