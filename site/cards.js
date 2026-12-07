@@ -221,6 +221,12 @@
       add([c]);
     };
     browse.addEventListener("click", onPick);
+    browse.addEventListener("click", (e) => {
+      const all = e.target.closest("[data-secall]");
+      if (all) return browse.querySelectorAll(".sec").forEach((sec) => setSec(sec, all.dataset.secall === "close"));
+      const b = e.target.closest(".secbtn");
+      if (b) { const sec = b.closest(".sec"); setSec(sec, !sec.querySelector(".secbody").hidden); }
+    });
     app.querySelector("#interp").addEventListener("click", onPick);
 
     const drawSearch = () => {
@@ -237,6 +243,18 @@
           : `<span class="small muted">no matching card</span>`}</div>`).join("")}</div>` : "";
       drawBrowse(text);
     };
+    const closedSecs = (P._closedSecs = P._closedSecs || new Set());
+    const secHTML = (key, title, body, n) => {
+      const shut = closedSecs.has(key);
+      return `<div class="sec" data-sec="${esc(key)}"><button class="subj secbtn" aria-expanded="${!shut}"><span class="plus">${shut ? "+" : "−"}</span> ${esc(title)} <span class="muted small">(${n})</span></button><div class="secbody"${shut ? " hidden" : ""}>${body}</div></div>`;
+    };
+    const setSec = (sec, shut) => {
+      const key = sec.dataset.sec;
+      shut ? closedSecs.add(key) : closedSecs.delete(key);
+      sec.querySelector(".secbody").hidden = shut;
+      sec.querySelector(".plus").textContent = shut ? "+" : "−";
+      sec.querySelector(".secbtn").setAttribute("aria-expanded", String(!shut));
+    };
     const drawBrowse = (text) => {
       if (text) { browse.innerHTML = ""; return; }
       const by = (k) => CARDS.filter((c) => c.kind === k && !c.county);
@@ -245,13 +263,13 @@
         "Housing", "Health", "Education", "People", "Food", "Religion", "Elections", "Environment & hazards", "Your imports"];
       const subjects = [...new Set(topics.map((c) => c.subject))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
       browse.innerHTML = `
-        <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
+        <section class="deck"><h2>Topics</h2><div class="secbar"><button class="chip" data-secall="open">+ Open all</button> <button class="chip" data-secall="close">− Close all</button></div>${subjects.map((s) => secHTML("t:" + s, s, `<div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`, topics.filter((c) => c.subject === s).length)).join("")}</section>
         <section class="deck"><h2>Groups</h2><p class="small muted">Pick one or more to compare them side by side. Groups only apply to topics that are broken down that way.</p>
           ${[[["race", "ethnicity"], "Race & ethnicity"], [["sex"], "Sex / gender"], [["religion"], "Religion"], [["industry"], "Industry"]].map(([dims, title]) => {
             const gs = by("group").filter((c) => dims.includes(c.dim));
             const dim = dims[0];
             const compact = dim === "industry" || dim === "religion";
-            return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${compact ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact })).join("")}</div>` : "";
+            return gs.length ? secHTML("g:" + title, title, `<div class="cards${compact ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact })).join("")}</div>`, gs.length) : "";
           }).join("")}</section>
         <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
         <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c, i) => cardHTML(c, { hand, compact: true }).replace("<button ", i > 16 ? '<button data-old="1" hidden ' : "<button ")).join("")}
