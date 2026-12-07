@@ -15,7 +15,7 @@ DETAIL = {
     "edu_total": "B15003_001E", "hs": [f"B15003_{n:03d}E" for n in range(17, 26)], "ba": [f"B15003_{n:03d}E" for n in range(22, 26)],
     "vet_total": "B21001_001E", "vet": "B21001_002E",
     "fb_total": "B05002_001E", "fb": "B05002_013E",
-    "lang_total": "B16001_001E", "lang_en": "B16001_002E",
+    "lang_total": "C16001_001E", "lang_en": "C16001_002E",  # C16001 is published for every county
     "commute_agg": "B08013_001E", "commuters": "B08303_001E",
     "bb_total": "B28002_001E", "bb": "B28002_004E",
     "wfh_total": "B08301_001E", "wfh": "B08301_021E",
@@ -156,7 +156,8 @@ def run():
     if ss:
         metric("same_sex_couples_share", "Same-sex couple households", "Same-sex couples", "% of households", "percent", src,
                "same-sex couples gay lesbian lgbt lgbtq married partners", "Share of all households that are a same-sex married or unmarried couple.",
-               [span, "Counts couples only; it isn't a measure of how many residents are gay, lesbian or bisexual."], share(ss, "hh"))
+               [span, "Counts couples only; it isn't a measure of how many residents are gay, lesbian or bisexual.",
+                "State level only: the Census Bureau doesn't publish this table for counties."], share(ss, "hh"))
 
 
 if __name__ == "__main__":

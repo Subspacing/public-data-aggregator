@@ -10,7 +10,7 @@ import json
 import re
 from collections import defaultdict
 
-from common import STATE_BY_FIPS, groups_block, http_get, log, metric, rnd
+from common import STATE_BY_FIPS, groups_block, http_get, log, metric, rnd, state_rollup
 
 USRC_PAGES = ["https://www.usreligioncensus.org/node/1637", "https://usreligioncensus.org/node/1637",
               "https://www.usreligioncensus.org/node/1639"]
@@ -169,12 +169,15 @@ def religion():
              "Can exceed 100% in a few counties where people travel in to worship."]
     metric("religious_adherence_share", "Belong to a religious congregation", "Religious congregations", "% of residents", "percent", "usrc",
            "religion religious church churches congregations faith worship",
-           "Share of residents who are adherents of a congregation (any faith).", notes, {"county": {2020: total}})
+           "Share of residents who are adherents of a congregation (any faith).", notes,
+           {"county": {2020: total}, "state": {2020: {k: rnd(v, 1) for k, v in state_rollup(total, pops).items()}}})
     if vals:
         metric("religion_share", "Religious adherents by tradition", "Religion", "% of residents", "percent", "usrc",
                "religion religious faith church denomination evangelical catholic mormon jewish muslim",
                "Share of residents who are adherents of congregations in each religious tradition.", notes,
-               {}, groups=groups_block({"religion": {k: {"county": {2020: v}} for k, v in vals.items()}}))
+               {}, groups=groups_block({"religion": {k: {"county": {2020: v},
+                                                         "state": {2020: {s_: rnd(x, 2) for s_, x in state_rollup(v, pops).items()}}}
+                                                     for k, v in vals.items()}}))
 
 
 def elections_github():

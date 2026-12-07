@@ -16,6 +16,9 @@
     white: "white caucasian", black: "black african american", hispanic: "hispanic latino latina latinx",
     asian: "asian", aian: "american indian native alaska indigenous", nhpi: "pacific islander native hawaiian",
     male: "male men man boys", female: "female women woman girls",
+    evangelical: "evangelical protestant baptist christian", catholic: "catholic catholics", lds: "mormon mormons lds latter-day saints",
+    jewish: "jewish jews judaism", muslim: "muslim muslims islam", mainline: "mainline protestant methodist lutheran presbyterian episcopal",
+    black_protestant: "black protestant black church", orthodox: "orthodox christian greek orthodox",
     farming: "farming farm farms agriculture agricultural ranching crops forestry fishing", mining: "mining oil gas drilling fracking coal energy",
     manufacturing: "manufacturing factories factory industrial", information: "tech technology software internet media telecom information",
     finance: "finance banking banks insurance wall street", health: "health healthcare hospitals medical", hospitality: "tourism hotels restaurants travel hospitality",
@@ -242,10 +245,11 @@
       browse.innerHTML = `
         <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
         <section class="deck"><h2>Groups</h2><p class="small muted">Pick one or more to compare them side by side. Groups only apply to topics that are broken down that way.</p>
-          ${[[["race", "ethnicity"], "Race & ethnicity"], [["sex"], "Sex / gender"], [["industry"], "Industry"]].map(([dims, title]) => {
+          ${[[["race", "ethnicity"], "Race & ethnicity"], [["sex"], "Sex / gender"], [["religion"], "Religion"], [["industry"], "Industry"]].map(([dims, title]) => {
             const gs = by("group").filter((c) => dims.includes(c.dim));
             const dim = dims[0];
-            return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${dim === "industry" ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact: dim === "industry" })).join("")}</div>` : "";
+            const compact = dim === "industry" || dim === "religion";
+            return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${compact ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact })).join("")}</div>` : "";
           }).join("")}</section>
         <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
         <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c, i) => cardHTML(c, { hand, compact: true }).replace("<button ", i > 16 ? '<button data-old="1" hidden ' : "<button ")).join("")}
