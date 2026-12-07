@@ -182,7 +182,7 @@ svg.chart .span { stroke: var(--border); stroke-width: 3; }
 .dcard.k-place { --kc: var(--k-place); } .dcard.k-time { --kc: var(--k-time); }
 .hand .dcard { padding-right: 28px; border-color: color-mix(in oklab, var(--kc) 45%, var(--border)); }
 .dcard.picked { opacity: .45; cursor: default; transform: none; }
-.dcard.off { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+.dcard.off { opacity: .45; cursor: help; transform: none; box-shadow: none; }
 .dcard.sm { min-width: 0; padding: 7px 10px 7px 12px; }
 .dcard.sm .kind { display: none; }
 .cards.mini .dcard { min-width: 0; }
@@ -227,3 +227,7 @@ body.details .detail { display: block !important; }
 @keyframes fresh { from { box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
 .outcome.fresh { animation: fresh 1.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .outcome.fresh { animation: none; } }
+
+.why { position: relative; padding: 12px 40px 12px 14px; border-radius: 12px; border: 1px solid var(--warn); background: color-mix(in oklab, var(--warn) 8%, var(--surface-1)); }
+.why-alt { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.why-x { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 1.1rem; padding: 4px 8px; }

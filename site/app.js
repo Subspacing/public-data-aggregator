@@ -90,8 +90,12 @@
     const url = `#/${view}${q ? "?" + q : ""}`;
     if (replace) history.replaceState(null, "", url); else location.hash = url;
   }
+  let lastView = null;
   async function route() {
     const { view, params } = parseHash();
+    const sameView = view === lastView;
+    const keepY = window.scrollY;
+    lastView = view;
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === view));
     hideTip();
     try {
@@ -107,7 +111,8 @@
       console.error(e);
       app.innerHTML = `<div class="card"><h2>Something went wrong</h2><p class="muted">${esc(e.message)}</p></div>`;
     }
-    window.scrollTo(0, 0);
+    // only jump to the top when moving to another page; picking cards keeps your place
+    window.scrollTo(0, sameView ? keepY : 0);
   }
 
   // ---------- compare ----------
