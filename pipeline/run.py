@@ -19,7 +19,7 @@ from common import METRICS_DIR, SITE_DATA, log, now_iso, read_json, write_json
 
 # census first: it writes the geography tables the others match against
 SOURCES = {"census": census.run, "zillow": zillow.run, "usda": usda.run, "bea": bea.run, "fbi": fbi.run}
-EXTRA = {"fbi_probe": fbi_probe.run}  # only when asked for by name
+EXTRA = {"fbi_probe": fbi_probe.run, "fbi_build": fbi.build_metrics}  # only when asked for by name
 
 
 def build_index(status: dict):

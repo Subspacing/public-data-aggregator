@@ -481,7 +481,7 @@
     }));
     const lead = stats[0];
     const scopeTxt = level === "county" && states.length ? " in " + states.map((f) => S.geo.state[f]?.name).join(", ") : "";
-    const sentence = (st) => P.plainLink(st.r, esc(lc(xm)), esc(lc(ym)));
+    const sentence = (st) => P.plainLink(st.r, esc(lc(named(X, xm, st.s.group))), esc(lc(named(Y, ym, st.s.group))));
     const numbers = (st) => `<span class="detail small muted"> (correlation r = ${st.r.toFixed(2)}, ${st.n.toLocaleString()} ${P.LEVEL_PLURAL[level]}; ${Stats.strength(st.r).replace(/^a /, "")})</span>`;
     const summary = stats.length === 1
       ? `<p class="summary">${scopeTxt ? `In ${esc(scopeTxt.slice(4))}: ` : ""}${sentence(lead)}${numbers(lead)}</p>`
@@ -489,17 +489,26 @@
     const zNote = Z ? `<p class="small muted">Color shows ${esc(Z.name)} (${esc(yrs[2])}): lighter is lower, darker is higher.</p>` : "";
     const matrix = metrics.length >= 3 ? corrMatrix(ctx, level, inScope, series[0]) : "";
     return {
-      html: `<h2>${metrics.map((m) => esc(m.short || m.name)).join(" × ")}</h2>
-        <p class="muted">Each dot is a ${level}${scopeTxt}. ${esc(X.short)} ${esc(yrs[0])}, ${esc(Y.short)} ${esc(yrs[1])}.${highlight.size ? " Picked places are outlined." : ""}</p>
+      html: `<h2>${metrics.map((m, i) => esc(named(m, metas[i], series.length === 1 ? series[0].group : null))).join(" × ")}</h2>
+        <p class="muted">Each dot is a ${level}${scopeTxt}. ${esc(named(X, xm, series.length === 1 ? series[0].group : null))}: ${esc(yrs[0])}. ${esc(named(Y, ym, series.length === 1 ? series[0].group : null))}: ${esc(yrs[1])}.${highlight.size ? " Picked places are outlined." : ""}</p>
         ${summary}${facets.length === 1 && series.length > 1 ? legend(series) : ""}${zNote}
         <div class="multiples ${facets.length > 1 ? "n" + Math.min(facets.length, 3) : ""}">${facets.map((f, i) => `<div>${f.title ? `<h3>${esc(f.title)}</h3>` : ""}<div class="fig" id="sc${i}"></div></div>`).join("")}</div>
         ${matrix}
         <p class="small muted">This shows how measures move together across places, not what causes what.</p>
         ${P.detailsToggle()}`,
-      after: (box) => facets.forEach((f, i) => scatter(box.querySelector("#sc" + i), f.series, { X, Y, Z, small: facets.length > 1 })),
+      after: (box) => facets.forEach((f, i) => {
+        const g = f.series.length === 1 ? f.series[0].group : null;
+        scatter(box.querySelector("#sc" + i), f.series, { X: { ...X, short: named(X, xm, g) }, Y: { ...Y, short: named(Y, ym, g) }, Z, small: facets.length > 1 });
+      }),
     };
   }
-  const lc = (m) => { const t = m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+  const lc = (m) => { const t = typeof m === "string" ? m : m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+  // what a topic means once a group is applied to it
+  function named(m, meta, group) {
+    if (!group || !supportsGroup(meta, group)) return m.short || m.name;
+    if (group.dim === "industry") return `${group.label} share of the economy`;
+    return `${m.short || m.name} (${group.label})`;
+  }
 
   function corrMatrix(ctx, level, inScope, s) {
     const { metrics, metas } = ctx;
