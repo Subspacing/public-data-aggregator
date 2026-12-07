@@ -113,7 +113,7 @@
       "short": "Population",
       "source": "census-acs",
       "unit": "people",
-      "updated": "2026-12-07T03:26:46+00:00"
+      "updated": "2026-12-07T03:38:57+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
