@@ -27,7 +27,9 @@ VARS = {
 RACE_SUFFIX = {"white": "A", "black": "B", "aian": "C", "asian": "D", "nhpi": "E", "hispanic": "I"}
 POP_VARS = {"white": "B02001_002E", "black": "B02001_003E", "aian": "B02001_004E", "asian": "B02001_005E",
             "nhpi": "B02001_006E", "hispanic": "B03003_003E", "male": "B01001_002E", "female": "B01001_026E"}
-GROUP_VARS = (list(POP_VARS.values()) + [f"B19013{x}_001E" for x in RACE_SUFFIX.values()]
+# FBI race data has no "Some other race" or "Two or more races"; police record most of those people as White.
+EXTRA_VARS = {"sor": "B02001_007E", "multi": "B02001_008E"}
+GROUP_VARS = (list(POP_VARS.values()) + list(EXTRA_VARS.values()) + [f"B19013{x}_001E" for x in RACE_SUFFIX.values()]
               + [f"B17001{x}_{n}E" for x in RACE_SUFFIX.values() for n in ("001", "002")])
 DIM_OF = {"white": "race", "black": "race", "aian": "race", "asian": "race", "nhpi": "race",
           "hispanic": "ethnicity", "male": "sex", "female": "sex"}
@@ -117,6 +119,7 @@ def run():
 
     # breakdowns
     gp, gi, gv = {}, {}, {}  # {dim: {group: {level: {year: {fips: v}}}}}
+    extra = {"county": {}, "state": {}}
     for lvl, geo in (("county", "county:*&in=state:*"), ("state", "state:*")):
         try:
             rows = fetch(year, geo, GROUP_VARS)
@@ -128,6 +131,7 @@ def run():
             if sf not in STATE_BY_FIPS:
                 continue
             fips = sf + r["county"] if lvl == "county" else sf
+            extra[lvl][fips] = {k: _num(r.get(v)) for k, v in EXTRA_VARS.items()}
             for g, var in POP_VARS.items():
                 v = _num(r.get(var))
                 if v is not None:
@@ -159,6 +163,8 @@ def run():
 
     write_json(GEO_DIR / "counties.json", counties)
     write_json(GEO_DIR / "states.json", states)
+    if extra["state"]:
+        write_json(GEO_DIR / "race_extra.json", {"year": year, **extra})
 
     def clean(d):
         return {k: v for k, v in d.items() if v is not None}

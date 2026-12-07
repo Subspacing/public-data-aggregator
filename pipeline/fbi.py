@@ -22,6 +22,8 @@ import time
 import urllib.error
 from collections import defaultdict
 
+import fbi_groups
+
 from common import (CACHE, FIPS_BY_ABBR, GEO_DIR, STATES, county_lookup, http_json, log, norm_county,
                     now_iso, read_json, rnd, write_json, write_metric)
 
@@ -179,7 +181,9 @@ def run():
                         write_json(FBI_DIR / "samples" / "state_sample.json", resp, compact=False)
                     name = next(n for _, a, n in STATES if a == abbr)
                     states_cache[k] = {"fetched": now_iso(), "years": _yearly(resp, name)}
-        # 2) agency lists, 3) agency offense series, in priority order
+        # 2) crime by race / ethnicity / sex (state level)
+        fbi_groups.fetch(api, FBI_DIR / "groups.json", _stale, order, LAST_YEAR)
+        # 3) agency lists, 4) agency offense series, in priority order
         for abbr in order:
             agencies = read_json(FBI_DIR / f"agencies_{abbr}.json")
             if _stale(agencies, 120):
@@ -222,6 +226,7 @@ def run():
 
 
 def build_metrics():
+    fbi_groups.build(FBI_DIR / "groups.json", LAST_YEAR)
     counties = read_json(GEO_DIR / "counties.json", {})
     lookup = county_lookup()
     levels = {off: {"county": defaultdict(dict), "state": defaultdict(dict)} for off in OFFENSES}
