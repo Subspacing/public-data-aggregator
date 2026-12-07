@@ -95,6 +95,7 @@
     const { view, params } = parseHash();
     const sameView = view === lastView;
     const keepY = window.scrollY;
+    if (!sameView && window.PDA) window.PDA._closedSecs = null;   // sections go back to their starting state when you arrive on the page
     lastView = view;
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === view));
     hideTip();

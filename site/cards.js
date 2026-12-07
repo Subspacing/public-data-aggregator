@@ -190,7 +190,7 @@
         <div class="hero">
           <h1>Compare public data, side by side</h1>
           <p class="muted">Data Splicer pulls U.S. public data (crime, housing, income, health and more) from government sources and lines it up by place and year, so you can see how things relate. Every dataset, group, place and year is a card. Click a few cards below, such as a topic like <b>Violent crime</b> and a place like <b>Texas</b>, and the comparison appears on its own. Click a picked card to remove it.</p>
-          <input type="search" id="q" hidden><button id="addall" hidden></button><div id="interp"></div>
+          <div id="interp"></div>
         </div>
         <div class="hand-head"><h2>Your cards</h2><span class="small muted">The comparison updates by itself whenever you add or remove a card. Click a card to remove it.</span></div>
         <div class="hand-wrap">
@@ -202,7 +202,7 @@
         <div id="browse"></div>
       </div>`;
 
-    const q = app.querySelector("#q");
+    const q = document.createElement("input");   // search box was removed; kept as an unused stub
     const browse = app.querySelector("#browse");
     const add = (cards) => {
       const ids = new Set(hand.map((c) => c.id));
@@ -232,7 +232,7 @@
       const text = q.value.trim();
       const interp = text ? interpret(text, hand) : [];
       const sure = interp.filter((x) => x.cards.length === 1).map((x) => x.cards[0]).filter((c) => !hand.some((h) => h.id === c.id));
-      const addBtn = app.querySelector("#addall");
+      const addBtn = document.createElement("button");
       addBtn.hidden = !sure.length;
       addBtn.textContent = sure.length ? `Add ${sure.map((c) => c.label).join(" + ")}` : "Add cards";
       addBtn.onclick = () => add(sure);
@@ -276,7 +276,7 @@
       browse.querySelector("#moreyears")?.addEventListener("click", (e) => { browse.querySelectorAll("[data-old]").forEach((b) => (b.hidden = false)); e.target.remove(); });
     };
     q.addEventListener("input", drawSearch);
-    q.addEventListener("keydown", (e) => { if (e.key === "Enter") app.querySelector("#addall").hidden || app.querySelector("#addall").click(); });
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter") return; });
     drawSearch();
     if (!hand.length) q.focus({ preventScroll: true });
 
