@@ -9,6 +9,7 @@ from __future__ import annotations
 import sys
 import traceback
 
+import bea
 import census
 import fbi_probe
 import fbi
@@ -17,7 +18,7 @@ import zillow
 from common import METRICS_DIR, SITE_DATA, log, now_iso, read_json, write_json
 
 # census first: it writes the geography tables the others match against
-SOURCES = {"census": census.run, "zillow": zillow.run, "usda": usda.run, "fbi": fbi.run}
+SOURCES = {"census": census.run, "zillow": zillow.run, "usda": usda.run, "bea": bea.run, "fbi": fbi.run}
 EXTRA = {"fbi_probe": fbi_probe.run}  # only when asked for by name
 
 

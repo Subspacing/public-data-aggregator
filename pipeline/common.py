@@ -141,6 +141,14 @@ GROUP_DIMS = {
                       "asian": "Asian", "nhpi": "Native Hawaiian / Pacific Islander"}),
     "ethnicity": ("Ethnicity", {"hispanic": "Hispanic / Latino"}),
     "sex": ("Sex", {"male": "Male", "female": "Female"}),
+    "industry": ("Industry", {
+        "farming": "Farming, forestry & fishing", "mining": "Mining, oil & gas", "utilities": "Utilities",
+        "construction": "Construction", "manufacturing": "Manufacturing", "wholesale": "Wholesale trade",
+        "retail": "Retail", "transport": "Transportation & warehousing", "information": "Tech, media & telecom",
+        "finance": "Finance & insurance", "real_estate": "Real estate", "professional": "Professional & technical services",
+        "management": "Corporate headquarters", "admin": "Business support services", "education": "Private education",
+        "health": "Health care", "arts": "Arts & recreation", "hospitality": "Hotels & restaurants",
+        "other_services": "Other services", "government": "Government & military"}),
 }
 
 
