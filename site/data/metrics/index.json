@@ -1,6 +1,855 @@
 {
-  "generated": "2026-12-07T04:27:27+00:00",
+  "generated": "2026-12-07T05:01:41+00:00",
   "metrics": [
+    {
+      "description": "Average adjusted gross income reported on individual tax returns.",
+      "format": "currency",
+      "groups": {},
+      "id": "agi_per_return",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Average income per tax return",
+      "per_group_note": "",
+      "short": "Income per tax return",
+      "source": "irs-soi",
+      "tags": [
+        "income",
+        "taxes",
+        "irs",
+        "adjusted",
+        "gross",
+        "income",
+        "earnings",
+        "money"
+      ],
+      "unit": "USD per return",
+      "updated": "2026-12-07T04:49:38+00:00"
+    },
+    {
+      "description": "Total precipitation (rain plus melted snow) over the year, in inches.",
+      "format": "number",
+      "groups": {},
+      "id": "annual_precipitation",
+      "levels": {
+        "county": [
+          "1950",
+          "1951",
+          "1952",
+          "1953",
+          "1954",
+          "1955",
+          "1956",
+          "1957",
+          "1958",
+          "1959",
+          "1960",
+          "1961",
+          "1962",
+          "1963",
+          "1964",
+          "1965",
+          "1966",
+          "1967",
+          "1968",
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "state": [
+          "1950",
+          "1951",
+          "1952",
+          "1953",
+          "1954",
+          "1955",
+          "1956",
+          "1957",
+          "1958",
+          "1959",
+          "1960",
+          "1961",
+          "1962",
+          "1963",
+          "1964",
+          "1965",
+          "1966",
+          "1967",
+          "1968",
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "name": "Yearly rain and snow",
+      "per_group_note": "",
+      "short": "Precipitation",
+      "source": "noaa",
+      "tags": [
+        "rain",
+        "rainfall",
+        "precipitation",
+        "snow",
+        "weather",
+        "climate"
+      ],
+      "unit": "inches per year",
+      "updated": "2026-12-07T05:01:28+00:00"
+    },
+    {
+      "description": "Average air temperature over the year, in degrees Fahrenheit.",
+      "format": "number",
+      "groups": {},
+      "id": "avg_temperature",
+      "levels": {
+        "county": [
+          "1950",
+          "1951",
+          "1952",
+          "1953",
+          "1954",
+          "1955",
+          "1956",
+          "1957",
+          "1958",
+          "1959",
+          "1960",
+          "1961",
+          "1962",
+          "1963",
+          "1964",
+          "1965",
+          "1966",
+          "1967",
+          "1968",
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "state": [
+          "1950",
+          "1951",
+          "1952",
+          "1953",
+          "1954",
+          "1955",
+          "1956",
+          "1957",
+          "1958",
+          "1959",
+          "1960",
+          "1961",
+          "1962",
+          "1963",
+          "1964",
+          "1965",
+          "1966",
+          "1967",
+          "1968",
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "name": "Average temperature",
+      "per_group_note": "",
+      "short": "Temperature",
+      "source": "noaa",
+      "tags": [
+        "temperature",
+        "weather",
+        "climate",
+        "heat",
+        "hot",
+        "cold"
+      ],
+      "unit": "\u00b0F",
+      "updated": "2026-12-07T05:01:28+00:00"
+    },
+    {
+      "description": "Adults who binge drink, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "binge_drinking_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults who binge drink",
+      "per_group_note": "",
+      "short": "Binge drinking",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "binge",
+        "drinking",
+        "alcohol",
+        "drinking"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Number of bank branches per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_banks_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Bank branches per 10,000 residents",
+      "per_group_note": "",
+      "short": "Banks",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "banks",
+        "banking",
+        "branches"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:33+00:00"
+    },
+    {
+      "description": "Number of bars & taverns per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_bars_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Bars & taverns per 10,000 residents",
+      "per_group_note": "",
+      "short": "Bars",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "bars",
+        "taverns",
+        "pubs",
+        "drinking"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:29+00:00"
+    },
+    {
+      "description": "Number of casinos per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_casinos_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Casinos per 10,000 residents",
+      "per_group_note": "",
+      "short": "Casinos",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "casinos",
+        "gambling"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:37+00:00"
+    },
+    {
+      "description": "Number of convenience stores per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_convenience_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Convenience stores per 10,000 residents",
+      "per_group_note": "",
+      "short": "Convenience stores",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "convenience",
+        "stores",
+        "corner",
+        "store"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:26+00:00"
+    },
+    {
+      "description": "Number of fast-food restaurants per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_fast_food_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Fast-food restaurants per 10,000 residents",
+      "per_group_note": "",
+      "short": "Fast food",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "fast",
+        "food",
+        "burgers",
+        "takeout"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:28+00:00"
+    },
+    {
+      "description": "Number of grocery stores & supermarkets per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_grocery_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Grocery stores & supermarkets per 10,000 residents",
+      "per_group_note": "",
+      "short": "Grocery stores",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "grocery",
+        "stores",
+        "supermarkets",
+        "food"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:25+00:00"
+    },
+    {
+      "description": "Number of gyms & fitness centers per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_gyms_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Gyms & fitness centers per 10,000 residents",
+      "per_group_note": "",
+      "short": "Gyms",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "gyms",
+        "fitness",
+        "exercise"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:36+00:00"
+    },
+    {
+      "description": "Number of liquor stores per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_liquor_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Liquor stores per 10,000 residents",
+      "per_group_note": "",
+      "short": "Liquor stores",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "liquor",
+        "stores",
+        "alcohol",
+        "beer",
+        "wine"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:26+00:00"
+    },
+    {
+      "description": "Number of pharmacies & drug stores per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_pharmacies_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Pharmacies & drug stores per 10,000 residents",
+      "per_group_note": "",
+      "short": "Pharmacies",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "pharmacy",
+        "pharmacies",
+        "drug",
+        "stores"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:30+00:00"
+    },
+    {
+      "description": "Number of churches & religious organizations per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_religious_orgs_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Churches & religious organizations per 10,000 residents",
+      "per_group_note": "",
+      "short": "Churches & religious orgs",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "churches",
+        "religious",
+        "congregations",
+        "worship"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:35+00:00"
+    },
+    {
+      "description": "Number of sit-down restaurants per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_restaurants_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Sit-down restaurants per 10,000 residents",
+      "per_group_note": "",
+      "short": "Restaurants",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "restaurants",
+        "dining"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:27+00:00"
+    },
+    {
+      "description": "Number of sporting goods stores (including gun shops) per 10,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "biz_sporting_goods_rate",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Sporting goods stores (including gun shops) per 10,000 residents",
+      "per_group_note": "",
+      "short": "Sporting goods & gun shops",
+      "source": "census-cbp",
+      "tags": [
+        "business",
+        "businesses",
+        "stores",
+        "sporting",
+        "goods",
+        "gun",
+        "shops",
+        "guns",
+        "firearms",
+        "hunting"
+      ],
+      "unit": "per 10k residents",
+      "updated": "2026-12-07T04:49:31+00:00"
+    },
+    {
+      "description": "Share of households with a broadband internet subscription of any type.",
+      "format": "percent",
+      "groups": {},
+      "id": "broadband_share",
+      "levels": {},
+      "name": "Households with broadband internet",
+      "per_group_note": "",
+      "short": "Broadband internet",
+      "source": "census-acs",
+      "tags": [
+        "internet",
+        "broadband",
+        "online",
+        "connectivity"
+      ],
+      "unit": "% of households",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Share of adults 25 and older with at least a bachelor's degree.",
+      "format": "percent",
+      "groups": {},
+      "id": "college_degree_share",
+      "levels": {},
+      "name": "Adults with a bachelor's degree or higher",
+      "per_group_note": "",
+      "short": "College degree",
+      "source": "census-acs",
+      "tags": [
+        "education",
+        "college",
+        "degree",
+        "bachelor",
+        "university",
+        "schooling"
+      ],
+      "unit": "% of adults 25+",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Average one-way travel time to work, for workers who don't work from home.",
+      "format": "number",
+      "groups": {},
+      "id": "commute_minutes",
+      "levels": {},
+      "name": "Average commute time",
+      "per_group_note": "",
+      "short": "Commute time",
+      "source": "census-acs",
+      "tags": [
+        "commute",
+        "commuting",
+        "travel",
+        "time",
+        "traffic",
+        "driving"
+      ],
+      "unit": "minutes one way",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Motor vehicle crash deaths per 100,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "crash_death_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Car crash deaths",
+      "per_group_note": "",
+      "short": "Car crash deaths",
+      "source": "chr",
+      "tags": [
+        "health",
+        "car",
+        "crashes",
+        "traffic",
+        "deaths",
+        "accidents",
+        "driving"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
     {
       "description": "Arrests for all offenses per 100,000 residents, by calendar year, scaled up for agencies that didn't report.",
       "format": "rate",
@@ -434,6 +1283,146 @@
       "updated": "2026-12-07T04:27:25+00:00"
     },
     {
+      "description": "Adults ever told they have depression, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "depression_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults ever told they have depression",
+      "per_group_note": "",
+      "short": "Depression",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "depression",
+        "mental",
+        "health"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Adults with diabetes, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "diabetes_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with diabetes",
+      "per_group_note": "",
+      "short": "Diabetes",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "diabetes",
+        "diabetic",
+        "blood",
+        "sugar"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Share of residents (not in institutions) with a hearing, vision, mental, walking, self-care or independent-living difficulty.",
+      "format": "percent",
+      "groups": {},
+      "id": "disability_share",
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
+      "name": "People with a disability",
+      "per_group_note": "",
+      "short": "Disability",
+      "source": "census-acs",
+      "tags": [
+        "disability",
+        "disabled"
+      ],
+      "unit": "% of residents",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Share of tax returns claiming the EITC, a credit for low- and moderate-income workers.",
+      "format": "percent",
+      "groups": {},
+      "id": "eitc_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Tax returns claiming the Earned Income Tax Credit",
+      "per_group_note": "",
+      "short": "EITC claims",
+      "source": "irs-soi",
+      "tags": [
+        "eitc",
+        "earned",
+        "income",
+        "tax",
+        "credit",
+        "low",
+        "income",
+        "working",
+        "poor",
+        "taxes"
+      ],
+      "unit": "% of tax returns",
+      "updated": "2026-12-07T04:49:38+00:00"
+    },
+    {
+      "description": "Deaths from firearms (homicides, suicides and accidents together) per 100,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "firearm_death_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Gun deaths (all causes)",
+      "per_group_note": "",
+      "short": "Gun deaths",
+      "source": "chr",
+      "tags": [
+        "health",
+        "gun",
+        "deaths",
+        "firearm",
+        "fatalities",
+        "shootings",
+        "suicide",
+        "homicide",
+        "guns"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
       "description": "Share of residents living in census tracts USDA flags as low-income and low-access at 1 mile (urban) / 10 miles (rural), the usual 'food desert' definition.",
       "format": "percent",
       "groups": {},
@@ -453,6 +1442,33 @@
       "tags": [],
       "unit": "%",
       "updated": "2026-12-07T03:26:50+00:00"
+    },
+    {
+      "description": "Share of residents who lacked adequate access to food in the past year.",
+      "format": "percent",
+      "groups": {},
+      "id": "food_insecurity_share",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "People without reliable access to enough food",
+      "per_group_note": "",
+      "short": "Food insecurity",
+      "source": "chr",
+      "tags": [
+        "health",
+        "food",
+        "insecurity",
+        "hunger",
+        "food"
+      ],
+      "unit": "% of residents",
+      "updated": "2026-12-07T04:49:23+00:00"
     },
     {
       "description": "Share of residents living more than 1 mile (urban) or 10 miles (rural) from a supermarket, supercenter or large grocery store.",
@@ -497,12 +1513,37 @@
       "updated": "2026-12-07T03:26:50+00:00"
     },
     {
+      "description": "Share of residents born outside the United States (citizens and non-citizens).",
+      "format": "percent",
+      "groups": {},
+      "id": "foreign_born_share",
+      "levels": {},
+      "name": "Born outside the U.S.",
+      "per_group_note": "",
+      "short": "Born abroad",
+      "source": "census-acs",
+      "tags": [
+        "foreign",
+        "born",
+        "immigrants",
+        "immigration",
+        "born",
+        "abroad"
+      ],
+      "unit": "% of residents",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
       "description": "Gross domestic product: the value of everything produced in the area in a year.",
       "format": "currency",
       "groups": {},
       "id": "gdp",
       "levels": {
         "county": [
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -526,6 +1567,14 @@
           "2025"
         ],
         "state": [
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -562,7 +1611,7 @@
         "business"
       ],
       "unit": "USD",
-      "updated": "2026-12-07T04:20:34+00:00"
+      "updated": "2026-12-07T04:49:16+00:00"
     },
     {
       "description": "How much of the area's economic output comes from each industry.",
@@ -575,6 +1624,10 @@
               "label": "Business support services",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -598,6 +1651,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -626,6 +1687,10 @@
               "label": "Arts & recreation",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -649,6 +1714,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -677,6 +1750,10 @@
               "label": "Construction",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -700,6 +1777,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -728,6 +1813,10 @@
               "label": "Private education",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -751,6 +1840,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -779,6 +1876,10 @@
               "label": "Farming, forestry & fishing",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -802,6 +1903,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -830,6 +1939,10 @@
               "label": "Finance & insurance",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -853,6 +1966,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -881,6 +2002,10 @@
               "label": "Government & military",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -904,6 +2029,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -932,6 +2065,10 @@
               "label": "Health care",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -955,6 +2092,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -983,6 +2128,10 @@
               "label": "Hotels & restaurants",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1006,6 +2155,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1034,6 +2191,10 @@
               "label": "Tech, media & telecom",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1057,6 +2218,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1085,6 +2254,10 @@
               "label": "Corporate headquarters",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1108,6 +2281,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1136,6 +2317,10 @@
               "label": "Manufacturing",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1159,6 +2344,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1187,6 +2380,10 @@
               "label": "Mining, oil & gas",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1210,6 +2407,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1238,6 +2443,10 @@
               "label": "Other services",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1261,6 +2470,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1289,6 +2506,10 @@
               "label": "Professional & technical services",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1312,6 +2533,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1340,6 +2569,10 @@
               "label": "Real estate",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1363,6 +2596,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1391,6 +2632,10 @@
               "label": "Retail",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1414,6 +2659,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1442,6 +2695,10 @@
               "label": "Transportation & warehousing",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1465,6 +2722,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1493,6 +2758,10 @@
               "label": "Utilities",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1516,6 +2785,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1544,6 +2821,10 @@
               "label": "Wholesale trade",
               "levels": {
                 "county": [
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1567,6 +2848,14 @@
                   "2025"
                 ],
                 "state": [
+                  "1997",
+                  "1998",
+                  "1999",
+                  "2000",
+                  "2001",
+                  "2002",
+                  "2003",
+                  "2004",
                   "2005",
                   "2006",
                   "2007",
@@ -1617,7 +2906,7 @@
         "business"
       ],
       "unit": "% of GDP",
-      "updated": "2026-12-07T04:20:34+00:00"
+      "updated": "2026-12-07T04:49:16+00:00"
     },
     {
       "description": "GDP divided by population. Places with lots of commuters or headquarters can look high.",
@@ -1626,6 +2915,10 @@
       "id": "gdp_per_capita",
       "levels": {
         "county": [
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -1649,6 +2942,14 @@
           "2025"
         ],
         "state": [
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -1684,7 +2985,185 @@
         "wealth"
       ],
       "unit": "USD per person",
-      "updated": "2026-12-07T04:20:34+00:00"
+      "updated": "2026-12-07T04:49:16+00:00"
+    },
+    {
+      "description": "Adults with coronary heart disease, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "heart_disease_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with coronary heart disease",
+      "per_group_note": "",
+      "short": "Heart disease",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "heart",
+        "disease",
+        "cardiac"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Adults with high blood pressure, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "high_bp_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with high blood pressure",
+      "per_group_note": "",
+      "short": "High blood pressure",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "blood",
+        "pressure",
+        "hypertension",
+        "heart"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Share of adults 25 and older with a high school diploma, GED or more.",
+      "format": "percent",
+      "groups": {},
+      "id": "high_school_share",
+      "levels": {},
+      "name": "Adults with a high school diploma or more",
+      "per_group_note": "",
+      "short": "High school diploma",
+      "source": "census-acs",
+      "tags": [
+        "education",
+        "high",
+        "school",
+        "diploma",
+        "ged",
+        "graduation",
+        "schooling"
+      ],
+      "unit": "% of adults 25+",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Deaths by homicide per 100,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "homicide_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Homicide deaths",
+      "per_group_note": "",
+      "short": "Homicides",
+      "source": "chr",
+      "tags": [
+        "health",
+        "homicide",
+        "murder",
+        "killings",
+        "deaths"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
+      "description": "Adults with no leisure-time physical activity, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "inactive_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with no leisure-time physical activity",
+      "per_group_note": "",
+      "short": "Physical inactivity",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "exercise",
+        "inactive",
+        "physical",
+        "activity",
+        "fitness"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Average number of years a person born now can expect to live, given current death rates.",
+      "format": "number",
+      "groups": {},
+      "id": "life_expectancy",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Life expectancy",
+      "per_group_note": "",
+      "short": "Life expectancy",
+      "source": "chr",
+      "tags": [
+        "health",
+        "life",
+        "expectancy",
+        "lifespan",
+        "longevity"
+      ],
+      "unit": "years",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
+      "description": "Half of residents are older than this, half younger.",
+      "format": "number",
+      "groups": {},
+      "id": "median_age",
+      "levels": {},
+      "name": "Median age",
+      "per_group_note": "",
+      "short": "Median age",
+      "source": "census-acs",
+      "tags": [
+        "age",
+        "median",
+        "age",
+        "older",
+        "younger",
+        "aging"
+      ],
+      "unit": "years",
+      "updated": "2026-12-07T04:49:10+00:00"
     },
     {
       "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
@@ -1693,9 +3172,39 @@
       "id": "median_home_value_acs",
       "levels": {
         "county": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ],
         "state": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ]
       },
@@ -1705,7 +3214,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T04:06:25+00:00"
+      "updated": "2026-12-07T04:49:04+00:00"
     },
     {
       "description": "Median household income in the past 12 months (ACS B19013).",
@@ -1718,9 +3227,39 @@
               "label": "Hispanic / Latino",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1734,9 +3273,39 @@
               "label": "American Indian / Alaska Native",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1745,9 +3314,39 @@
               "label": "Asian",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1756,9 +3355,39 @@
               "label": "Black",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1767,9 +3396,39 @@
               "label": "Native Hawaiian / Pacific Islander",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1778,9 +3437,39 @@
               "label": "White",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1791,9 +3480,39 @@
       "id": "median_household_income",
       "levels": {
         "county": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ],
         "state": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ]
       },
@@ -1803,7 +3522,109 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T04:06:25+00:00"
+      "updated": "2026-12-07T04:49:04+00:00"
+    },
+    {
+      "description": "Adults with frequent mental distress, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "mental_distress_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with frequent mental distress",
+      "per_group_note": "",
+      "short": "Mental distress",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "mental",
+        "health",
+        "distress",
+        "stress"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Share of residents 5 and older who speak a language other than English at home.",
+      "format": "percent",
+      "groups": {},
+      "id": "non_english_share",
+      "levels": {},
+      "name": "Speak a language other than English at home",
+      "per_group_note": "",
+      "short": "Non-English at home",
+      "source": "census-acs",
+      "tags": [
+        "language",
+        "spanish",
+        "non-english",
+        "bilingual",
+        "speak"
+      ],
+      "unit": "% of residents 5+",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Adults with obesity, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "obesity_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults with obesity",
+      "per_group_note": "",
+      "short": "Obesity",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "obesity",
+        "obese",
+        "weight",
+        "bmi"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Drug overdose deaths per 100,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "overdose_death_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Drug overdose deaths",
+      "per_group_note": "",
+      "short": "Overdose deaths",
+      "source": "chr",
+      "tags": [
+        "health",
+        "overdose",
+        "drugs",
+        "opioids",
+        "fentanyl",
+        "deaths"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
     },
     {
       "description": "All income residents receive (wages, business income, investments, Social Security and other benefits) divided by population.",
@@ -1812,6 +3633,42 @@
       "id": "personal_income_per_capita",
       "levels": {
         "county": [
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -1835,6 +3692,42 @@
           "2025"
         ],
         "state": [
+          "1969",
+          "1970",
+          "1971",
+          "1972",
+          "1973",
+          "1974",
+          "1975",
+          "1976",
+          "1977",
+          "1978",
+          "1979",
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -1871,7 +3764,7 @@
         "money"
       ],
       "unit": "USD per person",
-      "updated": "2026-12-07T04:20:34+00:00"
+      "updated": "2026-12-07T04:49:16+00:00"
     },
     {
       "description": "Total population (ACS table B01003).",
@@ -1884,9 +3777,39 @@
               "label": "Hispanic / Latino",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1900,9 +3823,39 @@
               "label": "American Indian / Alaska Native",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1911,9 +3864,39 @@
               "label": "Asian",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1922,9 +3905,39 @@
               "label": "Black",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1933,9 +3946,39 @@
               "label": "Native Hawaiian / Pacific Islander",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1944,9 +3987,39 @@
               "label": "White",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1960,9 +4033,39 @@
               "label": "Female",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1971,9 +4074,39 @@
               "label": "Male",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -1984,9 +4117,39 @@
       "id": "population",
       "levels": {
         "county": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ],
         "state": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ]
       },
@@ -1996,7 +4159,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "people",
-      "updated": "2026-12-07T04:06:25+00:00"
+      "updated": "2026-12-07T04:49:04+00:00"
     },
     {
       "description": "Share of people below the federal poverty line (ACS B17001).",
@@ -2009,9 +4172,39 @@
               "label": "Hispanic / Latino",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2025,9 +4218,39 @@
               "label": "American Indian / Alaska Native",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2036,9 +4259,39 @@
               "label": "Asian",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2047,9 +4300,39 @@
               "label": "Black",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2058,9 +4341,39 @@
               "label": "Native Hawaiian / Pacific Islander",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2069,9 +4382,39 @@
               "label": "White",
               "levels": {
                 "county": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ],
                 "state": [
+                  "2009",
+                  "2010",
+                  "2011",
+                  "2012",
+                  "2013",
+                  "2014",
+                  "2015",
+                  "2016",
+                  "2017",
+                  "2018",
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
                   "2024"
                 ]
               }
@@ -2082,9 +4425,39 @@
       "id": "poverty_rate",
       "levels": {
         "county": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ],
         "state": [
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
           "2024"
         ]
       },
@@ -2094,7 +4467,255 @@
       "source": "census-acs",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T04:06:25+00:00"
+      "updated": "2026-12-07T04:49:05+00:00"
+    },
+    {
+      "description": "Years of potential life lost before age 75, per 100,000 residents (age-adjusted).",
+      "format": "rate",
+      "groups": {},
+      "id": "premature_death_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Years of life lost before age 75",
+      "per_group_note": "",
+      "short": "Premature death",
+      "source": "chr",
+      "tags": [
+        "health",
+        "premature",
+        "death",
+        "early",
+        "death",
+        "mortality"
+      ],
+      "unit": "years lost per 100k",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
+      "description": "Primary care physicians per 100,000 residents.",
+      "format": "rate",
+      "groups": {},
+      "id": "primary_care_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Primary care doctors",
+      "per_group_note": "",
+      "short": "Primary care doctors",
+      "source": "chr",
+      "tags": [
+        "health",
+        "doctors",
+        "physicians",
+        "primary",
+        "care",
+        "health",
+        "care",
+        "access"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
+      "description": "Share of occupied homes that are rented rather than owned.",
+      "format": "percent",
+      "groups": {},
+      "id": "renter_share",
+      "levels": {},
+      "name": "Households that rent",
+      "per_group_note": "",
+      "short": "Renters",
+      "source": "census-acs",
+      "tags": [
+        "renters",
+        "renting",
+        "tenants",
+        "housing",
+        "rent"
+      ],
+      "unit": "% of households",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Share of all households that are a same-sex married or unmarried couple.",
+      "format": "percent",
+      "groups": {},
+      "id": "same_sex_couples_share",
+      "levels": {},
+      "name": "Same-sex couple households",
+      "per_group_note": "",
+      "short": "Same-sex couples",
+      "source": "census-acs",
+      "tags": [
+        "same-sex",
+        "couples",
+        "gay",
+        "lesbian",
+        "lgbt",
+        "lgbtq",
+        "married",
+        "partners"
+      ],
+      "unit": "% of households",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Adults sleeping less than 7 hours, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "short_sleep_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults sleeping less than 7 hours",
+      "per_group_note": "",
+      "short": "Short sleep",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "sleep",
+        "tired"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Adults who smoke, age-adjusted percent of adults.",
+      "format": "percent",
+      "groups": {},
+      "id": "smoking_share",
+      "levels": {
+        "county": [
+          "2023"
+        ],
+        "state": [
+          "2023"
+        ]
+      },
+      "name": "Adults who smoke",
+      "per_group_note": "",
+      "short": "Smoking",
+      "source": "cdc-places",
+      "tags": [
+        "health",
+        "smoking",
+        "smokers",
+        "cigarettes",
+        "tobacco"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:21+00:00"
+    },
+    {
+      "description": "Suicide deaths per 100,000 residents (age-adjusted).",
+      "format": "rate",
+      "groups": {},
+      "id": "suicide_rate",
+      "levels": {
+        "county": [
+          "2025"
+        ],
+        "state": [
+          "2025"
+        ]
+      },
+      "name": "Suicide deaths",
+      "per_group_note": "",
+      "short": "Suicides",
+      "source": "chr",
+      "tags": [
+        "health",
+        "suicide",
+        "mental",
+        "health",
+        "deaths"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:49:23+00:00"
+    },
+    {
+      "description": "Share of residents (not in institutions) without health insurance.",
+      "format": "percent",
+      "groups": {},
+      "id": "uninsured_share",
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
+      "name": "No health insurance",
+      "per_group_note": "",
+      "short": "Uninsured",
+      "source": "census-acs",
+      "tags": [
+        "health",
+        "insurance",
+        "uninsured",
+        "coverage"
+      ],
+      "unit": "% of residents",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Share of civilian adults (18+) who are military veterans.",
+      "format": "percent",
+      "groups": {},
+      "id": "veterans_share",
+      "levels": {},
+      "name": "Veterans",
+      "per_group_note": "",
+      "short": "Veterans",
+      "source": "census-acs",
+      "tags": [
+        "veterans",
+        "military",
+        "armed",
+        "forces",
+        "service",
+        "members"
+      ],
+      "unit": "% of adults",
+      "updated": "2026-12-07T04:49:10+00:00"
+    },
+    {
+      "description": "Share of workers 16 and older who usually work from home.",
+      "format": "percent",
+      "groups": {},
+      "id": "work_from_home_share",
+      "levels": {},
+      "name": "Work from home",
+      "per_group_note": "",
+      "short": "Work from home",
+      "source": "census-acs",
+      "tags": [
+        "work",
+        "from",
+        "home",
+        "remote",
+        "work",
+        "telework"
+      ],
+      "unit": "% of workers",
+      "updated": "2026-12-07T04:49:10+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
@@ -2103,6 +4724,11 @@
       "id": "zhvi",
       "levels": {
         "county": [
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -2127,6 +4753,11 @@
           "2026"
         ],
         "state": [
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
           "2005",
           "2006",
           "2007",
@@ -2157,7 +4788,7 @@
       "source": "zillow-research",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T03:26:46+00:00"
+      "updated": "2026-12-07T04:49:12+00:00"
     }
   ]
 }
