@@ -244,7 +244,7 @@
           : `<span class="small muted">no matching card</span>`}</div>`).join("")}</div>` : "";
       drawBrowse(text);
     };
-    const closedSecs = (P._closedSecs = P._closedSecs || new Set());
+    const closedSecs = (P._closedSecs = P._closedSecs || new Set(["g:Race & ethnicity", "g:Sex / gender", "g:Religion", "g:Industry"]));
     const secHTML = (key, title, body, n) => {
       const shut = closedSecs.has(key);
       return `<div class="sec" data-sec="${esc(key)}"><button class="subj secbtn" aria-expanded="${!shut}"><span class="plus">${shut ? "+" : "−"}</span> ${esc(title)} <span class="muted small">(${n})</span></button><div class="secbody"${shut ? " hidden" : ""}>${body}</div></div>`;
