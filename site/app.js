@@ -231,13 +231,14 @@
     const r = Stats.pearson(xs, ys), rho = Stats.spearman(xs, ys), pv = Stats.pValue(r, pts.length);
     const pr = C ? Stats.partial(xs, ys, pts.map((d) => d.c)) : null;
     const dir = r > 0 ? "higher" : "lower";
-    const xn = (X.short || X.name).toLowerCase(), yn = (Y.short || Y.name).toLowerCase();
+    const lc = (m) => { const t = m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+    const xn = lc(X), yn = lc(Y);
     let summary = Math.abs(r) < 0.1
       ? `Across ${pts.length.toLocaleString()} ${LEVEL_PLURAL[lvl]}${scope}, there's almost no linear relationship between ${esc(xn)} and ${esc(yn)}.`
       : `Across ${pts.length.toLocaleString()} ${LEVEL_PLURAL[lvl]}${scope}, places with higher ${esc(xn)} tend to have <b>${dir} ${esc(yn)}</b>. That's ${Stats.strength(r)} ${r > 0 ? "positive" : "negative"} relationship.`;
     if (C) {
-      summary += ` After adjusting for ${esc((C.short || C.name).toLowerCase())}, it's <b>${Stats.strength(pr).replace(/^a /, "")}</b> (r = ${pr.toFixed(2)})` +
-        (Math.abs(r) >= 0.1 && Math.abs(pr) < Math.abs(r) * 0.6 ? `, so much of the link runs through ${esc((C.short || C.name).toLowerCase())}.` : ".");
+      summary += ` After adjusting for ${esc(lc(C))}, it's <b>${Stats.strength(pr).replace(/^a /, "")}</b> (r = ${pr.toFixed(2)})` +
+        (Math.abs(r) >= 0.1 && Math.abs(pr) < Math.abs(r) * 0.6 ? `, so much of the link runs through ${esc(lc(C))}.` : ".");
     }
     const yearTxt = (m, y) => (m.levels[lvl] && Object.keys(m.levels[lvl]).length > 1 ? ` (${y})` : ` (${y})`);
     const suggest = !C && metaOf("median_household_income") && metaOf("poverty_rate") && p.x !== "poverty_rate" && p.y !== "poverty_rate"
@@ -250,7 +251,7 @@
           <div class="headline">
             <div class="stat"><div class="k">Correlation (r)</div><div class="v">${r.toFixed(2)}</div><div class="s">${pFmt(pv)}</div></div>
             <div class="stat"><div class="k">Rank correlation (ρ)</div><div class="v">${rho.toFixed(2)}</div><div class="s">less sensitive to outliers</div></div>
-            ${C ? `<div class="stat"><div class="k">Adjusted r</div><div class="v">${pr.toFixed(2)}</div><div class="s">holding ${esc((C.short || C.name).toLowerCase())} fixed</div></div>` : ""}
+            ${C ? `<div class="stat"><div class="k">Adjusted r</div><div class="v">${pr.toFixed(2)}</div><div class="s">holding ${esc(lc(C))} fixed</div></div>` : ""}
             <div class="stat"><div class="k">${LEVEL_LABEL[lvl]} matched</div><div class="v">${pts.length.toLocaleString()}</div><div class="s">${xOnly.toLocaleString()} x-only · ${yOnly.toLocaleString()} y-only</div></div>
           </div>
           ${suggest ? `<div class="chips">${suggest}</div>` : ""}
