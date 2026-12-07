@@ -11,6 +11,11 @@ import traceback
 
 import bea
 import census
+import census_extra
+import environment
+import health
+import jobs
+import society
 import fbi_probe
 import fbi
 import usda
@@ -18,7 +23,8 @@ import zillow
 from common import METRICS_DIR, SITE_DATA, log, now_iso, read_json, write_json
 
 # census first: it writes the geography tables the others match against
-SOURCES = {"census": census.run, "zillow": zillow.run, "usda": usda.run, "bea": bea.run, "fbi": fbi.run}
+SOURCES = {"census": census.run, "census_extra": census_extra.run, "zillow": zillow.run, "usda": usda.run, "bea": bea.run,
+           "health": health.run, "jobs": jobs.run, "environment": environment.run, "society": society.run, "fbi": fbi.run}
 EXTRA = {"fbi_probe": fbi_probe.run, "fbi_build": fbi.build_metrics}  # only when asked for by name
 
 

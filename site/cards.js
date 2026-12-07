@@ -9,7 +9,9 @@
   const { S, esc, fmt } = P;
   const KIND_LABEL = { topic: "Topic", group: "Group", place: "Place", time: "Year" };
   const KIND_PLURAL = { topic: "Topics", group: "Groups", place: "Places", time: "Years" };
-  const SUBJECT = { bea: "Economy", "fbi-cde": "Crime", "zillow-research": "Housing", "usda-ers-lram": "Food", "census-acs": "People & money", import: "Your imports" };
+  const SUBJECT = { bea: "Economy", "bls-laus": "Economy", "irs-soi": "Economy", "census-cbp": "Businesses", "cdc-places": "Health",
+    chr: "Health", "epa-airdata": "Environment & hazards", noaa: "Environment & hazards", "fema-nri": "Environment & hazards",
+    "fema-openfema": "Environment & hazards", usrc: "Religion", "mit-election": "Elections", "fbi-cde": "Crime", "zillow-research": "Housing", "usda-ers-lram": "Food", "census-acs": "People & money", import: "Your imports" };
   const SYN = {
     white: "white caucasian", black: "black african american", hispanic: "hispanic latino latina latinx",
     asian: "asian", aian: "american indian native alaska indigenous", nhpi: "pacific islander native hawaiian",
@@ -25,7 +27,10 @@
   const MAX_SCATTER_SERIES = 3;
 
   let CARDS = null;
-  const SOURCE_SHORT = { "fbi-cde": "FBI", "zillow-research": "Zillow", "usda-ers-lram": "USDA", "census-acs": "Census Bureau", bea: "U.S. Commerce Dept. (BEA)" };
+  const SOURCE_SHORT = { "fbi-cde": "FBI", "zillow-research": "Zillow", "usda-ers-lram": "USDA", "census-acs": "Census Bureau", bea: "U.S. Commerce Dept. (BEA)",
+    "cdc-places": "CDC", chr: "County Health Rankings (CDC data)", "bls-laus": "Bureau of Labor Statistics", "census-cbp": "Census Bureau",
+    "irs-soi": "IRS", "epa-airdata": "EPA", noaa: "NOAA", "fema-nri": "FEMA", "fema-openfema": "FEMA", usrc: "U.S. Religion Census",
+    "mit-election": "MIT Election Lab" };
   function yearSpan(m) {
     const ys = new Set(Object.values(m.levels || {}).flat());
     Object.values(m.groups || {}).forEach((d) => Object.values(d.values).forEach((v) => Object.values(v.levels || {}).flat().forEach((y) => ys.add(y))));
@@ -45,7 +50,10 @@
       const src = m.imported ? (S.imports.find((x) => x.id === m.id)?.sourceLabel || "Your import") : SOURCE_SHORT[m.source] || m.source;
       cards.push({
         id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id, src: [src, yearSpan(m)].filter(Boolean).join(" · "),
-        subject: m.imported ? "Your imports" : m.source === "fbi-cde" ? crimeSubject(m.id) : SUBJECT[m.source] || "Other",
+        subject: m.imported ? "Your imports" : m.source === "fbi-cde" ? crimeSubject(m.id)
+          : m.source === "census-acs" && /college|high_school/.test(m.id) ? "Education"
+          : m.source === "census-acs" && !/^(population|median_household_income|median_home_value_acs|poverty_rate)$/.test(m.id) ? "People"
+          : SUBJECT[m.source] || "Other",
         terms: [m.short, m.name, (m.tags || []).join(" "), m.description, SUBJECT[m.source]].join(" ").toLowerCase(),
       });
     }
@@ -72,7 +80,7 @@
     }
     const years = new Set();
     for (const m of P.metricList()) {
-      for (const ys of Object.values(m.levels || {})) ys.forEach((y) => +y >= 2010 && years.add(y));
+      for (const ys of Object.values(m.levels || {})) ys.forEach((y) => years.add(y));
     }
     cards.push({ id: "y.all", kind: "time", label: "All years on record", sub: "Full history; averages when comparing", all: true,
       terms: "all years on record every year history historical average averages long term all time" });

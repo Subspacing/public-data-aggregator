@@ -15,7 +15,7 @@ FILES = {
     "county": "County_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
     "state": "State_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv",
 }
-FIRST_YEAR = 2005
+FIRST_YEAR = 2000
 
 
 def _annualize(row: dict, date_cols: list[str]) -> dict:

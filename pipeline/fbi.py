@@ -38,7 +38,8 @@ STATE_OFFENSES = {"HOM": ("murder", "Murder", "Murder and non-negligent manslaug
                   "LAR": ("theft", "Theft", "Larceny-theft (theft without force, like shoplifting or stealing from cars)", "theft larceny stealing shoplifting"),
                   "MVT": ("car_theft", "Car theft", "Motor vehicle theft", "car theft auto theft vehicle stolen cars"),
                   "ARS": ("arson", "Arson", "Arson", "arson fire")}
-FIRST_YEAR = 2019
+FIRST_YEAR = 2019          # police agencies (county roll-ups)
+STATE_FIRST_YEAR = 1985    # state totals go back much further
 LAST_YEAR = dt.date.today().year - 1
 MIN_COVERAGE = 0.85
 SKIP_TYPES = re.compile(r"state police|university|college|tribal|federal|other state|other$", re.I)
@@ -183,8 +184,10 @@ def run():
         for abbr in order:
             for off in list(OFFENSES) + list(STATE_OFFENSES):
                 k = f"{abbr}:{off}"
-                if _stale(states_cache.get(k), 30):
-                    resp = api.get(f"/summarized/state/{abbr}/{off}", span)
+                old = states_cache.get(k)
+                short_history = old and min((int(y) for y in (old.get("years") or {"9999": 0})), default=9999) > STATE_FIRST_YEAR + 1
+                if _stale(old, 30) or short_history:
+                    resp = api.get(f"/summarized/state/{abbr}/{off}", {"from": f"01-{STATE_FIRST_YEAR}", "to": f"12-{LAST_YEAR}"})
                     if resp is None:
                         continue
                     if not states_cache and budget.used == 1:

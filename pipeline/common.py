@@ -161,3 +161,48 @@ def groups_block(values: dict) -> dict:
         if vals:
             out[dim] = {"label": label, "values": vals}
     return out
+
+
+GROUP_DIMS["religion"] = ("Religion", {
+    "evangelical": "Evangelical Protestant", "mainline": "Mainline Protestant", "black_protestant": "Black Protestant",
+    "catholic": "Catholic", "orthodox": "Orthodox Christian", "lds": "Latter-day Saints (Mormon)",
+    "jewish": "Jewish", "muslim": "Muslim", "other": "Other religions"})
+
+
+def state_rollup(county_vals: dict, weights: dict | None = None) -> dict:
+    """County values -> state values: weighted average (weights = e.g. population) or plain sum when weights is None."""
+    num, den = {}, {}
+    for f, v in county_vals.items():
+        if v is None:
+            continue
+        s = f[:2]
+        if weights is None:
+            num[s] = num.get(s, 0) + v
+            den[s] = 1
+        else:
+            w = weights.get(f)
+            if not w:
+                continue
+            num[s] = num.get(s, 0) + v * w
+            den[s] = den.get(s, 0) + w
+    return {s: (num[s] if weights is None else num[s] / den[s]) for s in num if den.get(s)}
+
+
+def latest_pop() -> dict:
+    """{fips: population} for counties and states, from the population metric."""
+    m = read_json(METRICS_DIR / "population.json", {})
+    out = {}
+    for lvl in ("county", "state"):
+        ys = m.get("levels", {}).get(lvl) or {}
+        if ys:
+            out.update(ys[max(ys)])
+    return out
+
+
+def metric(id, name, short, unit, fmt, source, tags, description, notes, levels, groups=None):
+    m = {"id": id, "name": name, "short": short, "unit": unit, "format": fmt, "source": source,
+         "tags": tags if isinstance(tags, list) else tags.split(), "description": description, "notes": notes,
+         "levels": levels}
+    if groups:
+        m["groups"] = groups
+    write_metric(m)

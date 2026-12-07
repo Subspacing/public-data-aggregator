@@ -107,25 +107,6 @@
    "note": "Hundreds of portals (Chicago, NYC, Seattle, LA, CDC, state governments...). Searchable below; one-click CSV import."
   },
   {
-   "id": "cdc-places",
-   "name": "CDC PLACES: Local health estimates",
-   "publisher": "CDC",
-   "url": "https://data.cdc.gov/browse?q=PLACES%20county",
-   "kind": "Socrata",
-   "topics": [
-    "health",
-    "obesity",
-    "diabetes"
-   ],
-   "geography": [
-    "county",
-    "place",
-    "tract"
-   ],
-   "status": "importable",
-   "note": "County health measures with FIPS codes. Import through portal search."
-  },
-  {
    "id": "usda-fea",
    "name": "USDA Food Environment Atlas",
    "publisher": "USDA ERS",
@@ -158,24 +139,6 @@
    ],
    "status": "planned",
    "note": "Newer (2025) access measure counting all SNAP-authorized stores. Planned as a built-in connector."
-  },
-  {
-   "id": "bls-laus",
-   "name": "BLS Local Area Unemployment Statistics",
-   "publisher": "Bureau of Labor Statistics",
-   "url": "https://www.bls.gov/lau/",
-   "kind": "API / bulk",
-   "topics": [
-    "jobs",
-    "unemployment"
-   ],
-   "geography": [
-    "state",
-    "county",
-    "metro"
-   ],
-   "status": "planned",
-   "note": "County unemployment rates."
   },
   {
    "id": "bea",
@@ -252,23 +215,6 @@
    "note": "Rent benchmarks by county."
   },
   {
-   "id": "epa-aqs",
-   "name": "EPA Air Quality (AirData)",
-   "publisher": "EPA",
-   "url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
-   "kind": "Bulk CSV",
-   "topics": [
-    "environment",
-    "air quality"
-   ],
-   "geography": [
-    "county",
-    "monitor"
-   ],
-   "status": "importable",
-   "note": "Annual air quality index by county."
-  },
-  {
    "id": "eviction-lab",
    "name": "Eviction Lab",
    "publisher": "Princeton University",
@@ -285,22 +231,6 @@
    ],
    "status": "importable",
    "note": "Eviction filing rates."
-  },
-  {
-   "id": "county-health-rankings",
-   "name": "County Health Rankings",
-   "publisher": "University of Wisconsin Population Health Institute",
-   "url": "https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation",
-   "kind": "Bulk CSV",
-   "topics": [
-    "health",
-    "social factors"
-   ],
-   "geography": [
-    "county"
-   ],
-   "status": "importable",
-   "note": "Dozens of health and social measures, keyed by FIPS."
   },
   {
    "id": "nces-ccd",
@@ -321,40 +251,204 @@
    "note": "School and district data; needs rolling up to counties before comparing."
   },
   {
-   "id": "cdc-wonder",
-   "name": "CDC WONDER",
-   "publisher": "CDC",
-   "url": "https://wonder.cdc.gov/",
-   "kind": "Query tool",
+   "id": "cdc-places",
+   "name": "CDC PLACES: Local health estimates",
+   "publisher": "Centers for Disease Control and Prevention",
+   "url": "https://www.cdc.gov/places/",
+   "kind": "API",
    "topics": [
-    "mortality",
-    "births"
+    "health",
+    "obesity",
+    "diabetes",
+    "smoking",
+    "mental health"
    ],
    "geography": [
-    "state",
-    "county"
+    "county",
+    "state"
    ],
-   "status": "listed",
-   "note": "Export a county table as text or CSV, then use Import."
+   "status": "built-in",
+   "note": "Model-based county estimates of health conditions and behaviors from the CDC's BRFSS survey."
+  },
+  {
+   "id": "chr",
+   "name": "County Health Rankings & Roadmaps",
+   "publisher": "University of Wisconsin Population Health Institute",
+   "url": "https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation",
+   "kind": "Bulk CSV",
+   "topics": [
+    "life expectancy",
+    "overdose deaths",
+    "gun deaths",
+    "suicide",
+    "doctors"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Death rates (mostly from CDC vital statistics), life expectancy, access to care."
+  },
+  {
+   "id": "bls-laus",
+   "name": "BLS Local Area Unemployment Statistics",
+   "publisher": "U.S. Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/lau/",
+   "kind": "Bulk files",
+   "topics": [
+    "jobs",
+    "unemployment"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Annual average unemployment rates since 1990."
   },
   {
    "id": "census-cbp",
-   "name": "County Business Patterns",
+   "name": "Census County Business Patterns",
    "publisher": "U.S. Census Bureau",
    "url": "https://www.census.gov/programs-surveys/cbp.html",
    "kind": "API",
    "topics": [
     "business",
-    "employment",
-    "grocery stores"
+    "stores",
+    "restaurants",
+    "bars",
+    "churches"
    ],
    "geography": [
-    "state",
     "county",
-    "ZIP"
+    "state"
    ],
-   "status": "planned",
-   "note": "Number of establishments by industry, such as grocery stores per county."
+   "status": "built-in",
+   "note": "Number of business locations by type, per 10,000 residents."
+  },
+  {
+   "id": "irs-soi",
+   "name": "IRS Statistics of Income: county data",
+   "publisher": "Internal Revenue Service",
+   "url": "https://www.irs.gov/statistics/soi-tax-stats-county-data",
+   "kind": "Bulk CSV",
+   "topics": [
+    "income",
+    "taxes",
+    "EITC"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Average income per tax return and Earned Income Tax Credit claims."
+  },
+  {
+   "id": "epa-airdata",
+   "name": "EPA AirData",
+   "publisher": "U.S. Environmental Protection Agency",
+   "url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+   "kind": "Bulk CSV",
+   "topics": [
+    "air quality",
+    "pollution"
+   ],
+   "geography": [
+    "county (monitored)",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Annual air quality index by county since 1980."
+  },
+  {
+   "id": "noaa",
+   "name": "NOAA Climate Divisional Database (nClimDiv)",
+   "publisher": "National Oceanic and Atmospheric Administration",
+   "url": "https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/",
+   "kind": "Bulk text",
+   "topics": [
+    "temperature",
+    "rainfall",
+    "climate"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Average temperature and yearly precipitation since 1950."
+  },
+  {
+   "id": "fema-nri",
+   "name": "FEMA National Risk Index",
+   "publisher": "Federal Emergency Management Agency",
+   "url": "https://hazards.fema.gov/nri/",
+   "kind": "Bulk CSV",
+   "topics": [
+    "natural hazards",
+    "wildfire",
+    "hurricane",
+    "flood",
+    "tornado"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Risk scores for 18 natural hazards plus social vulnerability."
+  },
+  {
+   "id": "fema-openfema",
+   "name": "OpenFEMA disaster declarations",
+   "publisher": "Federal Emergency Management Agency",
+   "url": "https://www.fema.gov/about/openfema/data-sets",
+   "kind": "API",
+   "topics": [
+    "disasters",
+    "emergencies"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Federal disaster and emergency declarations since 2000."
+  },
+  {
+   "id": "usrc",
+   "name": "U.S. Religion Census 2020",
+   "publisher": "Association of Statisticians of American Religious Bodies",
+   "url": "https://www.usreligioncensus.org/",
+   "kind": "Bulk XLSX",
+   "topics": [
+    "religion",
+    "congregations"
+   ],
+   "geography": [
+    "county"
+   ],
+   "status": "built-in",
+   "note": "Congregation adherents by religious tradition in every county."
+  },
+  {
+   "id": "mit-election",
+   "name": "MIT Election Lab: county presidential returns",
+   "publisher": "MIT Election Data and Science Lab",
+   "url": "https://electionlab.mit.edu/data",
+   "kind": "Dataverse",
+   "topics": [
+    "elections",
+    "voting"
+   ],
+   "geography": [
+    "county",
+    "state"
+   ],
+   "status": "built-in",
+   "note": "Presidential vote shares by county, 2000\u20132024."
   }
  ]
 }

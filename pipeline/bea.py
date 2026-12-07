@@ -16,7 +16,7 @@ from collections import defaultdict
 from common import STATE_BY_FIPS, groups_block, http_get, log, rnd, write_metric
 
 BASE = "https://apps.bea.gov/regional/zip/"
-FIRST_YEAR = 2005
+FIRST_YEAR = 1969  # personal income goes back to 1969; GDP starts 1997 (states) / 2001 (counties)
 
 SECTORS = {  # BEA description (normalized) -> industry group key
     "agriculture, forestry, fishing and hunting": "farming",

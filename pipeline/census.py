@@ -94,108 +94,104 @@ def popest_fallback():
 
 
 def run():
-    log("[census] ACS 5-year")
+    log("[census] ACS 5-year, every edition since 2009")
     if not os.environ.get("CENSUS_API_KEY"):
         log("  CENSUS_API_KEY not set: loading population only (income, poverty and home value need the key)")
         popest_fallback()
         return
     this_year = dt.date.today().year
-    year = None
-    for y in range(this_year - 1, this_year - 5, -1):
-        try:
-            county_rows = fetch(y, "county:*&in=state:*")
-            state_rows = fetch(y, "state:*")
-            year = y
-            break
-        except Exception as e:  # vintage not published yet
-            log(f"  ACS {y} not available ({e}); trying earlier")
-    if year is None:
-        popest_fallback()
-        raise RuntimeError("ACS unreachable; loaded population estimates only")
-    log(f"  using ACS {year} 5-year ({year - 4}-{year})")
-
-    counties, states = {}, {}
     m = {k: {"county": {}, "state": {}} for k in ("pop", "income", "home_value", "pov")}
-
-    # breakdowns
     gp, gi, gv = {}, {}, {}  # {dim: {group: {level: {year: {fips: v}}}}}
     extra = {"county": {}, "state": {}}
-    for lvl, geo in (("county", "county:*&in=state:*"), ("state", "state:*")):
-        try:
-            rows = fetch(year, geo, GROUP_VARS)
-        except Exception as e:
-            log(f"  breakdowns unavailable at {lvl} level ({e})")
-            continue
-        for r in rows:
-            sf = r["state"]
-            if sf not in STATE_BY_FIPS:
-                continue
-            fips = sf + r["county"] if lvl == "county" else sf
-            extra[lvl][fips] = {k: _num(r.get(v)) for k, v in EXTRA_VARS.items()}
-            for g, var in POP_VARS.items():
-                v = _num(r.get(var))
-                if v is not None:
-                    gp.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = v
-            for g, x in RACE_SUFFIX.items():
-                v = _num(r.get(f"B19013{x}_001E"))
-                if v is not None:
-                    gi.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = v
-                n, d = _num(r.get(f"B17001{x}_002E")), _num(r.get(f"B17001{x}_001E"))
-                if n is not None and d and d >= 50:  # skip tiny groups: the percentage would be noise
-                    gv.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = rnd(100 * n / d, 2)
+    counties, states, latest = {}, {}, None
 
-    for lvl, rows in (("county", county_rows), ("state", state_rows)):
-        for r in rows:
-            sf = r["state"]
-            if sf not in STATE_BY_FIPS:
-                continue  # skip PR and territories for now
-            fips = sf + r["county"] if lvl == "county" else sf
-            pop = _num(r["B01003_001E"])
-            if lvl == "county":
-                counties[fips] = {"name": r["NAME"].split(",")[0], "state": STATE_BY_FIPS[sf][0], "pop": pop}
-            else:
-                states[fips] = {"name": r["NAME"], "abbr": STATE_BY_FIPS[sf][0], "pop": pop}
-            m["pop"][lvl][fips] = pop
-            m["income"][lvl][fips] = _num(r["B19013_001E"])
-            m["home_value"][lvl][fips] = _num(r["B25077_001E"])
-            n, d = _num(r["B17001_002E"]), _num(r["B17001_001E"])
-            m["pov"][lvl][fips] = rnd(100 * n / d, 2) if n is not None and d else None
+    def put(store, g, lvl, y, f, v):
+        store.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(y, {})[f] = v
+
+    for year in range(this_year - 1, 2008, -1):
+        try:
+            county_rows = fetch(year, "county:*&in=state:*")
+            state_rows = fetch(year, "state:*")
+        except Exception as e:
+            if latest is None:
+                log(f"  ACS {year} not available ({e})")
+            continue
+        latest = latest or year
+        for lvl, rows in (("county", county_rows), ("state", state_rows)):
+            for k in m:
+                m[k][lvl][year] = {}
+            for r in rows:
+                sf = r["state"]
+                if sf not in STATE_BY_FIPS:
+                    continue
+                fips = sf + r["county"] if lvl == "county" else sf
+                pop = _num(r["B01003_001E"])
+                if year == latest:
+                    if lvl == "county":
+                        counties[fips] = {"name": r["NAME"].split(",")[0], "state": STATE_BY_FIPS[sf][0], "pop": pop}
+                    else:
+                        states[fips] = {"name": r["NAME"], "abbr": STATE_BY_FIPS[sf][0], "pop": pop}
+                m["pop"][lvl][year][fips] = pop
+                m["income"][lvl][year][fips] = _num(r["B19013_001E"])
+                m["home_value"][lvl][year][fips] = _num(r["B25077_001E"])
+                n, d = _num(r["B17001_002E"]), _num(r["B17001_001E"])
+                m["pov"][lvl][year][fips] = rnd(100 * n / d, 2) if n is not None and d else None
+        # breakdowns by race / ethnicity / sex
+        for lvl, geo in (("county", "county:*&in=state:*"), ("state", "state:*")):
+            try:
+                rows = fetch(year, geo, GROUP_VARS)
+            except Exception as e:
+                log(f"  ACS {year} breakdowns unavailable at {lvl} level ({e})")
+                continue
+            for r in rows:
+                sf = r["state"]
+                if sf not in STATE_BY_FIPS:
+                    continue
+                fips = sf + r["county"] if lvl == "county" else sf
+                if year == latest:
+                    extra[lvl][fips] = {k: _num(r.get(v)) for k, v in EXTRA_VARS.items()}
+                for g, var in POP_VARS.items():
+                    v = _num(r.get(var))
+                    if v is not None:
+                        put(gp, g, lvl, year, fips, v)
+                for g, x in RACE_SUFFIX.items():
+                    v = _num(r.get(f"B19013{x}_001E"))
+                    if v is not None:
+                        put(gi, g, lvl, year, fips, v)
+                    n, d = _num(r.get(f"B17001{x}_002E")), _num(r.get(f"B17001{x}_001E"))
+                    if n is not None and d and d >= 50:  # skip tiny groups: the percentage would be noise
+                        put(gv, g, lvl, year, fips, rnd(100 * n / d, 2))
+        log(f"  ACS {year}: ok")
+    if latest is None:
+        popest_fallback()
+        raise RuntimeError("ACS unreachable; loaded population estimates only")
 
     write_json(GEO_DIR / "counties.json", counties)
     write_json(GEO_DIR / "states.json", states)
     if extra["state"]:
-        write_json(GEO_DIR / "race_extra.json", {"year": year, **extra})
+        write_json(GEO_DIR / "race_extra.json", {"year": latest, **extra})
 
-    def clean(d):
-        return {k: v for k, v in d.items() if v is not None}
+    def clean(lv):
+        return {lvl: {y: {k: v for k, v in d.items() if v is not None} for y, d in ys.items()} for lvl, ys in lv.items()}
 
-    span = f"{year - 4}–{year}"
-    common = {"source": "census-acs", "notes": [f"ACS 5-year estimates for {span}, filed under {year}."]}
-    write_metric({
-        **common, "id": "population", "name": "Population", "short": "Population", "unit": "people",
-        "format": "number", "description": "Total population (ACS table B01003).",
-        "levels": {l: {year: clean(v)} for l, v in m["pop"].items()},
-        "groups": groups_block(gp),
-    })
-    write_metric({
-        **common, "id": "median_household_income", "name": "Median household income", "short": "Median income",
-        "unit": "USD", "format": "currency", "description": "Median household income in the past 12 months (ACS B19013).",
-        "levels": {l: {year: clean(v)} for l, v in m["income"].items()},
-        "groups": groups_block(gi),
-    })
-    write_metric({
-        **common, "id": "median_home_value_acs", "name": "Median home value (owner-reported, Census)",
-        "short": "Home value (Census)", "unit": "USD", "format": "currency",
-        "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
-        "levels": {l: {year: clean(v)} for l, v in m["home_value"].items()},
-    })
-    write_metric({
-        **common, "id": "poverty_rate", "name": "Poverty rate", "short": "Poverty rate", "unit": "%",
-        "format": "percent", "description": "Share of people below the federal poverty line (ACS B17001).",
-        "levels": {l: {year: clean(v)} for l, v in m["pov"].items()},
-        "groups": groups_block(gv),
-    })
-    return year
+    common = {"source": "census-acs", "notes": [
+        "ACS 5-year estimates: each year shown is the last year of a five-year survey period (e.g. 2024 = surveys from 2020–2024).",
+        "Overlapping periods mean year-to-year changes are gradual; compare years at least five apart for clear trends.",
+        "Dollar amounts are in each survey's own dollars, not adjusted for inflation."]}
+    write_metric({**common, "id": "population", "name": "Population", "short": "Population", "unit": "people",
+                  "format": "number", "description": "Total population (ACS table B01003).",
+                  "levels": clean(m["pop"]), "groups": groups_block(gp)})
+    write_metric({**common, "id": "median_household_income", "name": "Median household income", "short": "Median income",
+                  "unit": "USD", "format": "currency", "description": "Median household income in the past 12 months (ACS B19013).",
+                  "levels": clean(m["income"]), "groups": groups_block(gi)})
+    write_metric({**common, "id": "median_home_value_acs", "name": "Median home value (owner-reported, Census)",
+                  "short": "Home value (Census)", "unit": "USD", "format": "currency",
+                  "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
+                  "levels": clean(m["home_value"])})
+    write_metric({**common, "id": "poverty_rate", "name": "Poverty rate", "short": "Poverty rate", "unit": "%",
+                  "format": "percent", "description": "Share of people below the federal poverty line (ACS B17001).",
+                  "levels": clean(m["pov"]), "groups": groups_block(gv)})
+    return latest
 
 
 if __name__ == "__main__":
