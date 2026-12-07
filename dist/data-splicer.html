@@ -229,6 +229,12 @@ body.details .detail { display: block !important; }
 .tip.gloss { max-width: 300px; line-height: 1.45; }
 .tip.gloss b { margin-bottom: 4px; }
 
+.hand-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: -6px; }
+.hand-head h2 { margin: 0; font-size: 1.05rem; }
+@keyframes fresh { from { box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+.outcome.fresh { animation: fresh 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .outcome.fresh { animation: none; } }
+
 </style>
 </head>
 <body>
@@ -1309,12 +1315,13 @@ body.details .detail { display: block !important; }
         <div class="hero">
           <h1>What do you want to compare?</h1>
           <p class="muted">Every dataset, group, place and year is a card. Pick cards and the comparison builds itself.</p>
-          <div class="searchbar"><input type="search" id="q" placeholder="Try: white black crime texas" autocomplete="off" aria-label="Search cards">
-            <button class="primary" id="addall" hidden>Add</button></div>
+          <div class="searchbar"><input type="search" id="q" placeholder="Search cards, e.g. white black crime texas" autocomplete="off" aria-label="Search cards">
+            <button class="primary" id="addall" hidden>Add cards</button></div>
           <div id="interp"></div>
         </div>
+        <div class="hand-head"><h2>Your cards</h2><span class="small muted">The comparison updates by itself whenever you add or remove a card. Click a card to remove it.</span></div>
         <div class="hand-wrap">
-          <div class="hand" id="hand">${hand.length ? hand.map((c) => cardHTML(c, { inHand: true })).join("") : `<p class="muted small">No cards picked yet. Search above, or start from the cards below.</p>`}</div>
+          <div class="hand" id="hand">${hand.length ? hand.map((c) => cardHTML(c, { inHand: true })).join("") : `<p class="muted small">No cards yet. Search above or click any card below. Start with a <b>topic</b>, like Gun crime or Home value.</p>`}</div>
           ${hand.length ? `<button class="chip" id="clear">Clear all</button>` : ""}
         </div>
         <div id="result"></div>
@@ -1345,7 +1352,7 @@ body.details .detail { display: block !important; }
       const sure = interp.filter((x) => x.cards.length === 1).map((x) => x.cards[0]).filter((c) => !hand.some((h) => h.id === c.id));
       const addBtn = app.querySelector("#addall");
       addBtn.hidden = !sure.length;
-      addBtn.textContent = sure.length ? `Add ${sure.map((c) => c.label).join(" + ")}` : "Add";
+      addBtn.textContent = sure.length ? `Add ${sure.map((c) => c.label).join(" + ")}` : "Add cards";
       addBtn.onclick = () => add(sure);
       app.querySelector("#interp").innerHTML = interp.length ? `<div class="interp">${interp.map((x) => `
         <div class="interp-row"><span class="tok">“${esc(x.t)}”</span>${x.cards.length
@@ -1389,7 +1396,7 @@ body.details .detail { display: block !important; }
     const places = hand.filter((c) => c.kind === "place");
     const years = hand.filter((c) => c.kind === "time").map((c) => c.year).sort();
     if (!topicCards.length) {
-      box.innerHTML = hand.length ? `<div class="card-note">Add a <b>topic</b> card (like Arrests or Home values) to see data.</div>` : examples();
+      box.innerHTML = hand.length ? `<div class="card-note">Almost there: add a <b>topic</b> card (like Gun crime, Arrests or Home value) and the comparison appears here.</div>` : examples();
       box.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => P.setHash("cards", { c: b.dataset.ex })));
       return;
     }
@@ -1409,6 +1416,9 @@ body.details .detail { display: block !important; }
       <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}
       <p class="small">Sources: ${[...new Set(metrics.map((m) => m.source))].map((s) => { const src = P.sourceOf(s); return src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(s); }).join(" · ")}</p></details></div>`;
     html.after && html.after(box);
+    const panel = box.querySelector(".outcome");
+    if (panel && renderResult.last !== hand.map((c) => c.id).join()) panel.classList.add("fresh");
+    renderResult.last = hand.map((c) => c.id).join();
   }
 
   function examples() {
