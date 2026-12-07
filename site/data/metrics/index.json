@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T04:03:13+00:00",
+  "generated": "2026-12-07T04:03:19+00:00",
   "metrics": [
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -131,12 +131,89 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T03:47:27+00:00"
+      "updated": "2026-12-07T04:03:19+00:00"
     },
     {
       "description": "Median household income in the past 12 months (ACS B19013).",
       "format": "currency",
-      "groups": {},
+      "groups": {
+        "ethnicity": {
+          "label": "Ethnicity",
+          "values": {
+            "hispanic": {
+              "label": "Hispanic / Latino",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        },
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "median_household_income",
       "levels": {
         "county": [
@@ -152,12 +229,116 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T03:47:27+00:00"
+      "updated": "2026-12-07T04:03:19+00:00"
     },
     {
       "description": "Total population (ACS table B01003).",
       "format": "number",
-      "groups": {},
+      "groups": {
+        "ethnicity": {
+          "label": "Ethnicity",
+          "values": {
+            "hispanic": {
+              "label": "Hispanic / Latino",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        },
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        },
+        "sex": {
+          "label": "Sex",
+          "values": {
+            "female": {
+              "label": "Female",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "male": {
+              "label": "Male",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "population",
       "levels": {
         "county": [
@@ -173,12 +354,89 @@
       "source": "census-acs",
       "tags": [],
       "unit": "people",
-      "updated": "2026-12-07T03:47:27+00:00"
+      "updated": "2026-12-07T04:03:19+00:00"
     },
     {
       "description": "Share of people below the federal poverty line (ACS B17001).",
       "format": "percent",
-      "groups": {},
+      "groups": {
+        "ethnicity": {
+          "label": "Ethnicity",
+          "values": {
+            "hispanic": {
+              "label": "Hispanic / Latino",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        },
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "county": [
+                  "2024"
+                ],
+                "state": [
+                  "2024"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "poverty_rate",
       "levels": {
         "county": [
@@ -194,7 +452,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T03:47:27+00:00"
+      "updated": "2026-12-07T04:03:19+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
