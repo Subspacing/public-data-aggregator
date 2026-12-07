@@ -247,7 +247,9 @@
             return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${dim === "industry" ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact: dim === "industry" })).join("")}</div>` : "";
           }).join("")}</section>
         <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
-        <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>`;
+        <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c, i) => cardHTML(c, { hand, compact: true }).replace("<button ", i > 16 ? '<button data-old="1" hidden ' : "<button ")).join("")}
+          ${by("time").length > 17 ? `<button class="chip" id="moreyears">Show older years (back to ${esc(by("time").slice(-1)[0].label)})</button>` : ""}</div></section>`;
+      browse.querySelector("#moreyears")?.addEventListener("click", (e) => { browse.querySelectorAll("[data-old]").forEach((b) => (b.hidden = false)); e.target.remove(); });
     };
     q.addEventListener("input", drawSearch);
     q.addEventListener("keydown", (e) => { if (e.key === "Enter") app.querySelector("#addall").hidden || app.querySelector("#addall").click(); });

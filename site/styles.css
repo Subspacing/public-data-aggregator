@@ -236,3 +236,4 @@ body.details .detail { display: block !important; }
 .sources { border-top: 1px solid var(--border); padding-top: 10px; }
 .sources h3 { font-size: .9rem; margin: 0 0 4px; }
 .sources ul { margin: 0 0 6px; padding-left: 18px; font-size: .88rem; }
+.dcard[hidden] { display: none; }
