@@ -242,13 +242,19 @@
           : `<span class="small muted">no matching card</span>`}</div>`).join("")}</div>` : "";
       drawBrowse(text);
     };
-    const closedSecs = (P._closedSecs = P._closedSecs || new Set(["g:Race & ethnicity", "g:Sex / gender", "g:Religion", "g:Industry"]));
+    
+    // every section starts closed when you arrive; after that it keeps your choices
+    const closedSecs = (P._closedSecs = P._closedSecs || new Set(["*"]));
     const secHTML = (key, title, body, n) => {
-      const shut = closedSecs.has(key);
+      const shut = closedSecs.has("*") ? true : closedSecs.has(key);
       return `<div class="sec" data-sec="${esc(key)}"><button class="subj secbtn" aria-expanded="${!shut}"><span class="plus">${shut ? "+" : "−"}</span> ${esc(title)} <span class="muted small">(${n})</span></button><div class="secbody"${shut ? " hidden" : ""}>${body}</div></div>`;
     };
     const setSec = (sec, shut) => {
       const key = sec.dataset.sec;
+      if (closedSecs.has("*")) {   // first change: write down the real state of every section, then apply this one
+        closedSecs.delete("*");
+        browse.querySelectorAll(".sec").forEach((s) => closedSecs.add(s.dataset.sec));
+      }
       shut ? closedSecs.add(key) : closedSecs.delete(key);
       sec.querySelector(".secbody").hidden = shut;
       sec.querySelector(".plus").textContent = shut ? "+" : "−";
