@@ -241,7 +241,9 @@
       if (text) { browse.innerHTML = ""; return; }
       const by = (k) => CARDS.filter((c) => c.kind === k && !c.county);
       const topics = by("topic");
-      const subjects = [...new Set(topics.map((c) => c.subject))];
+      const ORDER = ["Crime: overall", "Crime: by type", "Crime: weapons", "Crime: people involved", "Economy", "Businesses", "People & money",
+        "Housing", "Health", "Education", "People", "Food", "Religion", "Elections", "Environment & hazards", "Your imports"];
+      const subjects = [...new Set(topics.map((c) => c.subject))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
       browse.innerHTML = `
         <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
         <section class="deck"><h2>Groups</h2><p class="small muted">Pick one or more to compare them side by side. Groups only apply to topics that are broken down that way.</p>
@@ -495,7 +497,7 @@
     const places = ctx.places.filter((p) => p.level !== "us");
     if (!places.length) {
       return { html: `<h2>${esc(m.name)}</h2><div class="card-note">Add a <b>place</b> card (like Texas) to see its ${esc(d.label.toLowerCase())} mix,
-        or an <b>${esc(d.label.toLowerCase())}</b> card (like ${esc(Object.values(d.values)[0].label)}) to rank every state by it.</div>` };
+        or ${/^[aeiou]/i.test(d.label) ? "an" : "a"} <b>${esc(d.label.toLowerCase())}</b> card (like ${esc(Object.values(d.values)[0].label)}) to rank every state by it.</div>` };
     }
     const panels = places.slice(0, 6).map((p) => {
       let level = p.level, fips = p.fips;
@@ -511,7 +513,7 @@
       ? `In ${esc(pn.name)}, the biggest is <b>${esc(pn.rows[0].label)}</b> (${fmt(pn.rows[0].pts[0][1], m.format)}), then ${esc(pn.rows[1].label)} (${fmt(pn.rows[1].pts[0][1], m.format)}) and ${esc(pn.rows[2].label)} (${fmt(pn.rows[2].pts[0][1], m.format)}).`
       : `Not enough published detail for ${esc(pn.name)}.`;
     return {
-      html: `<h2>${esc(m.name)}</h2><p class="muted">${esc(m.unit)}, ${esc(panels[0].year || "")}. Add an ${esc(d.label.toLowerCase())} card to compare one across places.</p>
+      html: `<h2>${esc(m.name)}</h2><p class="muted">${esc(m.unit)}, ${esc(panels[0].year || "")}. Add ${/^[aeiou]/i.test(d.label) ? "an" : "a"} ${esc(d.label.toLowerCase())} card to compare one across places.</p>
         ${panels.map((pn) => `<p class="summary">${sentence(pn)}</p>`).join("")}
         <div class="multiples ${panels.length > 1 ? "n" + Math.min(panels.length, 3) : ""}">${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="fig" id="bd${i}"></div></div>`).join("")}</div>`,
       after: (box) => panels.forEach((pn, i) => barChart(box.querySelector("#bd" + i), pn.rows, m)),
@@ -737,11 +739,13 @@
       }),
     };
   }
-  const lc = (m) => { const t = typeof m === "string" ? m : m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+  const PROPER = /^(Republican|Democratic|Evangelical|Catholic|Jewish|Muslim|Mainline|Black|Orthodox|Latter-day|Native|Hispanic|American|Asian|White|Zillow|Census)\b/;
+  const lc = (m) => { const t = typeof m === "string" ? m : m.short || m.name; return /^[A-Z][A-Z]/.test(t) || PROPER.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
   // what a topic means once a group is applied to it
   function named(m, meta, group) {
     if (!group || !supportsGroup(meta, group)) return m.short || m.name;
     if (group.dim === "industry") return `${group.label} share of the economy`;
+    if (group.dim === "religion") return `${group.label} share of residents`;
     return `${m.short || m.name} (${group.label})`;
   }
 
