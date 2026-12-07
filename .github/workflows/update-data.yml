@@ -18,7 +18,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-data
+  # one run per set of sources, so a quick Census refresh doesn't wait behind an hour of crime fetching
+  group: update-data-${{ github.event.inputs.sources || github.event.schedule || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -56,6 +57,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data cache/fbi dist
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Update data ($(date -u +%Y-%m-%dT%H:%MZ))"
-          git pull --rebase -X ours origin main || true
-          git push
+          git commit -q -m "Update data ($(date -u +%Y-%m-%dT%H:%MZ))"
+          # another run may have pushed meanwhile: rebase (our new data wins), rebuild the index from
+          # every metric file now present, and push; retry a few times
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git rebase -X theirs origin/main || { git rebase --abort; sleep 5; continue; }
+            python pipeline/run.py index
+            python tools/build_standalone.py
+            git add site/data dist
+            git diff --cached --quiet || git commit -q -m "Rebuild data index"
+            git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
