@@ -47,8 +47,10 @@
         for (const [g, v] of Object.entries(d.values || {})) groups[g] = { dim, g, label: v.label, dimLabel: d.label };
       }
     }
-    for (const x of Object.values(groups)) {
-      cards.push({ id: `g.${x.dim}.${x.g}`, kind: "group", label: x.label, sub: x.dimLabel, dim: x.dim, g: x.g,
+    const ORDER = ["white", "black", "hispanic", "asian", "aian", "nhpi", "male", "female"];
+    const rank = (x) => (ORDER.includes(x.g) ? ORDER.indexOf(x.g) : 100);
+    for (const x of Object.values(groups).sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label))) {
+      cards.push({ id: `g.${x.dim}.${x.g}`, kind: "group", label: x.label, sub: x.dimLabel, kindLabel: x.dimLabel, dim: x.dim, g: x.g,
         terms: `${x.label} ${SYN[x.g] || ""} ${x.dimLabel}`.toLowerCase() });
     }
     cards.push({ id: "p.us", kind: "place", label: "United States", sub: "All states", level: "us", terms: "united states us usa america national all states nationwide" });
@@ -64,6 +66,8 @@
     for (const m of P.metricList()) {
       for (const ys of Object.values(m.levels || {})) ys.forEach((y) => +y >= 2010 && years.add(y));
     }
+    cards.push({ id: "y.all", kind: "time", label: "All years on record", sub: "Full history; averages when comparing", all: true,
+      terms: "all years on record every year history historical average averages long term all time" });
     [...years].sort().reverse().forEach((y) => cards.push({ id: "y." + y, kind: "time", label: y, sub: "Year", year: y, terms: y }));
     return cards;
   }
@@ -84,6 +88,17 @@
   function vals(metric, group, level, year) {
     if (group && metric.groups?.[group.dim]?.values?.[group.g]) return metric.groups[group.dim].values[group.g].levels?.[level]?.[year] || {};
     return metric.levels?.[level]?.[year] || {};
+  }
+
+  // each place's average over every year on record
+  function avgVals(metric, meta, group, level, only) {
+    let ys = metaYears(meta, group && supportsGroup(meta, group) ? group : null, level);
+    if (only && only.length) ys = ys.filter((y) => only.includes(y));
+    const sum = {}, n = {};
+    for (const y of ys) for (const [f, v] of Object.entries(vals(metric, group, level, y))) { sum[f] = (sum[f] || 0) + v; n[f] = (n[f] || 0) + 1; }
+    const out = {};
+    for (const f in sum) out[f] = sum[f] / n[f];
+    return { vals: out, label: ys.length > 1 ? `average of ${ys[0]}–${ys[ys.length - 1]}` : ys[0] || "" };
   }
 
   // why a card can't be added to the current hand (or "")
@@ -210,7 +225,11 @@
       const subjects = [...new Set(topics.map((c) => c.subject))];
       browse.innerHTML = `
         <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
-        <section class="deck"><h2>Groups</h2><div class="cards">${by("group").map((c) => cardHTML(c, { hand })).join("")}</div></section>
+        <section class="deck"><h2>Groups</h2><p class="small muted">Pick one or more to compare them side by side. Groups only apply to topics that are broken down that way.</p>
+          ${[["race", "Race"], ["ethnicity", "Ethnicity"], ["sex", "Sex / gender"], ["industry", "Industry"]].map(([dim, title]) => {
+            const gs = by("group").filter((c) => c.dim === dim);
+            return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${dim === "industry" ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact: dim === "industry" })).join("")}</div>` : "";
+          }).join("")}</section>
         <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
         <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>`;
     };
@@ -251,7 +270,7 @@
     const picked = o.hand && o.hand.some((h) => h.id === c.id);
     return `<button class="dcard k-${c.kind}${why ? " off" : ""}${picked ? " picked" : ""}${o.compact ? " sm" : ""}" data-card="${esc(c.id)}"
       title="${esc(why ? why + " (click for options)" : (o.inHand ? "Remove " : "Add ") + c.label)}"${picked && !o.inHand ? " disabled" : ""}>
-      <span class="kind">${KIND_LABEL[c.kind]}</span><span class="lbl">${esc(c.label)}</span>
+      <span class="kind">${esc(c.kindLabel || KIND_LABEL[c.kind])}</span><span class="lbl">${esc(c.label)}</span>
       ${!o.compact && c.sub && c.sub !== c.label ? `<span class="sub">${esc(c.sub)}</span>` : ""}
       ${o.inHand ? `<span class="x" aria-hidden="true">×</span>` : ""}</button>`;
   }
@@ -261,7 +280,8 @@
     const topicCards = hand.filter((c) => c.kind === "topic");
     const groups = hand.filter((c) => c.kind === "group");
     const places = hand.filter((c) => c.kind === "place");
-    const years = hand.filter((c) => c.kind === "time").map((c) => c.year).sort();
+    const allYears = hand.some((c) => c.kind === "time" && c.all);
+    const years = allYears ? [] : hand.filter((c) => c.kind === "time" && !c.all).map((c) => c.year).sort();
     if (!topicCards.length) {
       box.innerHTML = hand.length ? `<div class="card-note">Almost there: add a <b>topic</b> card (like Gun crime, Arrests or Home value) and the comparison appears here.</div>` : examples();
       box.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => P.setHash("cards", { c: b.dataset.ex })));
@@ -272,7 +292,7 @@
     box.innerHTML = `<p class="muted">Loading data…</p>`;
     const metrics = await Promise.all(topicCards.map((c) => P.getMetric(c.metric)));
     const metas = topicCards.map((c) => P.metaOf(c.metric));
-    const ctx = { hand, metrics, metas, groups, places, years, notes: [] };
+    const ctx = { hand, metrics, metas, groups, places, years, allYears, notes: [] };
     let html;
     try {
       html = metrics.length === 1 ? oneTopic(ctx) : manyTopics(ctx);
@@ -301,6 +321,7 @@
       ["Income by race in Georgia counties", "t.median_household_income,g.race.white,g.race.black,p.13"],
       ["What is Texas's economy made of?", "t.gdp_industry_share,p.48"],
       ["Which states depend most on farming?", "t.gdp_industry_share,g.industry.farming"],
+      ["Farming vs violent crime, all years", "t.gdp_industry_share,g.industry.farming,t.crime_violent_rate,y.all"],
     ].filter(([, ids]) => ids.split(",").every((id) => cardById(id)));
     if (!ex.length) return "";
     return `<div class="examples"><span class="small muted">Examples:</span> ${ex.map(([t, ids]) => `<button class="chip" data-ex="${esc(ids)}">${esc(t)}</button>`).join("")}</div>`;
@@ -311,7 +332,7 @@
     const gs = ctx.groups.filter((g) => supportsGroup(meta, g));
     const skipped = ctx.groups.filter((g) => !supportsGroup(meta, g));
     if (skipped.length) ctx.notes.push(`${meta.short || meta.name} has no breakdown for ${skipped.map((g) => g.label).join(", ")}, so it's shown as a total.`);
-    return gs.length ? gs.map((g, i) => ({ group: g, label: g.label, color: GROUP_COLOR[g.g] || (i % 8) + 1 })) : [{ group: null, label: groupOnly(meta) ? meta.short : "All people", color: 1 }];
+    return gs.length ? gs.map((g, i) => ({ group: g, label: g.label, color: GROUP_COLOR[g.g] || (i % 8) + 1 })) : [{ group: null, label: /^crime_|population|poverty/.test(meta.id) ? "Everyone" : meta.short || meta.name, color: 1 }];
   }
   const unitLabel = (m, group) => (group && m.per_group_note ? `${m.unit.replace(" residents", "")} residents of each group` : m.unit);
 
@@ -326,11 +347,18 @@
     if (!specific.length) {
       // ranking across states (or counties when that's all there is)
       const level = hasLevel(meta, "state") ? "state" : "county";
-      const year = ctx.years.find((y) => series.every((s) => metaYears(meta, s.group, level).includes(y)))
+      let year = ctx.years.find((y) => series.every((s) => metaYears(meta, s.group, level).includes(y)))
         || lastCommon(series.map((s) => metaYears(meta, s.group, level)));
+      let getter = (s) => vals(m, s.group, level, year);
+      if (ctx.allYears) {
+        const avgs = series.map((s) => avgVals(m, meta, s.group, level));
+        year = avgs[0].label;
+        getter = (s) => avgs[series.indexOf(s)].vals;
+      }
       if (!year) return { html: `<h2>${title}</h2><div class="card-note">No year has data for all picked groups.</div>` };
+      const cols = series.map(getter);
       const rows = Object.keys(level === "state" ? S.geo.state : S.geo.county).map((f) => ({
-        f, name: P.placeName(level, f), v: series.map((s) => vals(m, s.group, level, year)[f]),
+        f, name: P.placeName(level, f), v: cols.map((c) => c[f]),
       })).filter((r) => r.v.some((v) => v != null));
       rows.sort((a, b) => (b.v[0] ?? -Infinity) - (a.v[0] ?? -Infinity));
       const shown = level === "county" && rows.length > 40 ? rows.slice(0, 20).concat([{ gap: true }], rows.slice(-20)) : rows;
@@ -389,9 +417,10 @@
       if (level === "county" && !hasLevel(meta, "county")) { level = "state"; fips = fips.slice(0, 2); }
       const yrs = [...new Set(Object.values(d.values).flatMap((v) => v.levels?.[level] || []))].sort();
       const year = ctx.years.find((y) => yrs.includes(y)) || yrs[yrs.length - 1];
-      const rows = Object.entries(d.values).map(([g, v]) => ({ label: v.label, color: 1, pts: [[year, vals(m, { dim, g }, level, year)[fips]]] }))
+      const rows = Object.entries(d.values).map(([g, v]) => ({ label: v.label, color: 1,
+        pts: [[year, ctx.allYears ? avgVals(m, meta, { dim, g }, level).vals[fips] : vals(m, { dim, g }, level, year)[fips]]] }))
         .filter((r) => r.pts[0][1] != null).sort((a, b) => b.pts[0][1] - a.pts[0][1]);
-      return { name: P.placeName(level, fips), year, rows };
+      return { name: P.placeName(level, fips), year: ctx.allYears ? `average of ${yrs[0]}–${yrs[yrs.length - 1]}` : year, rows };
     });
     const sentence = (pn) => pn.rows.length >= 3
       ? `In ${esc(pn.name)}, the biggest is <b>${esc(pn.rows[0].label)}</b> (${fmt(pn.rows[0].pts[0][1], m.format)}), then ${esc(pn.rows[1].label)} (${fmt(pn.rows[1].pts[0][1], m.format)}) and ${esc(pn.rows[2].label)} (${fmt(pn.rows[2].pts[0][1], m.format)}).`
@@ -466,14 +495,23 @@
       const yx = yearOf(xm, ym, s), yy = yearOf(ym, xm, s), yz = Z ? yearOf(zm, xm, s) : null;
       const gx = s.group && supportsGroup(xm, s.group) ? s.group : null, gy = s.group && supportsGroup(ym, s.group) ? s.group : null;
       const gz = Z && s.group && supportsGroup(zm, s.group) ? s.group : null;
-      const vx = vals(X, gx, level, yx), vy = vals(Y, gy, level, yy), vz = Z ? vals(Z, gz, level, yz) : null;
+      let vx = vals(X, gx, level, yx), vy = vals(Y, gy, level, yy), vz = Z ? vals(Z, gz, level, yz) : null;
+      let ylab = [yx, yy, yz];
+      if (ctx.allYears) {
+        // average every topic over the years they all have, so the periods match
+        const lists = [metaYears(xm, gx, level), metaYears(ym, gy, level)].concat(Z ? [metaYears(zm, gz, level)] : []);
+        const shared = lists.reduce((a, b) => a.filter((y) => b.includes(y)));
+        const ax = avgVals(X, xm, gx, level, shared), ay = avgVals(Y, ym, gy, level, shared), az = Z ? avgVals(Z, zm, gz, level, shared) : null;
+        vx = ax.vals; vy = ay.vals; vz = az ? az.vals : null;
+        ylab = [ax.label, ay.label, az ? az.label : null];
+      }
       const out = [];
       for (const f in vx) {
         if (!(f in vy) || !inScope(f) || (vz && !(f in vz))) continue;
         if (facetState && f.slice(0, 2) !== facetState) continue;
         out.push({ f, x: vx[f], y: vy[f], z: vz ? vz[f] : null, name: P.placeName(level, f), hl: highlight.has(f) });
       }
-      return { pts: out, years: [yx, yy, yz] };
+      return { pts: out, years: ylab };
     };
     // facets: by state (county level, 2+ states), else by group when there are too many groups for one chart
     let facets;
@@ -526,6 +564,7 @@
     const series = metrics.map((m, i) => {
       const meta = metas[i];
       const g = s.group && supportsGroup(meta, s.group) ? s.group : null;
+      if (ctx.allYears) return avgVals(m, meta, g, level).vals;
       const ys = metaYears(meta, g, level);
       const y = ctx.years.find((x) => ys.includes(x)) || ys[ys.length - 1];
       return vals(m, g, level, y);
