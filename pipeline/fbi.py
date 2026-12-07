@@ -229,7 +229,8 @@ def build_metrics():
             if all(off in series.get(a["ori"], {}) for off in OFFENSES):
                 progress["agencies_done"] += 1
             first = str(a["county"]).split(",")[0]
-            cf = names.get(norm_county(first))
+            nc = norm_county(first)
+            cf = names.get(nc) or names.get(nc + "CITY")
             if not cf:
                 progress["unmatched_counties"] += 1
                 continue

@@ -773,7 +773,8 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
     let st = stateFipsFrom(stateVal);
     if (!st && String(name).includes(",")) st = stateFipsFrom(String(name).split(",").pop());
     if (!st) return null;
-    return countyIndex[st]?.[normCounty(name)] || null;
+    const n = normCounty(name);
+    return countyIndex[st]?.[n] || countyIndex[st]?.[n + "CITY"] || null;  // Virginia's independent cities
   }
   const GEO_TYPES = {
     county_fips: { label: "County FIPS code (e.g. 06037)", level: "county", map: (v) => { const d = String(v).replace(/\D/g, ""); if (!d) return null; const f = (d.length > 5 ? d.slice(-5) : d.padStart(5, "0")); return S.geo.county[f] ? f : null; } },
@@ -792,7 +793,8 @@ code { font-family: var(--mono); font-size: .86em; background: var(--surface-2);
         if (t === "county_fips" && !/fips|geoid|county|fip|geo_id|code/i.test(hname)) continue;
         if (t === "state_fips" && !/state/i.test(hname)) continue;
         const ok = vals.filter((v) => g.map(v)).length / vals.length;
-        const score = ok + (t === "county_fips" ? 0.05 : 0);
+        // an exact code column beats a name column, and counties beat states
+        const score = ok + (t === "county_fips" ? 1.0 : 0);
         if (ok > 0.6 && (!best || score > best.score)) best = { col: i, type: t, score };
       }
       if (/county/i.test(hname) && !/fips|code|id/i.test(hname)) {
