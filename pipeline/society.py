@@ -32,11 +32,11 @@ KEYWORDS = [  # group name keywords -> tradition, used when the file has no trad
     ("evangelical", ["southern baptist", "non-denominational", "nondenominational", "assemblies of god", "lutheran church--missouri",
                      "lutheran church-missouri", "church of the nazarene", "seventh-day adventist", "churches of christ", "church of god",
                      "presbyterian church in america", "independent", "pentecostal", "baptist", "wesleyan", "christian and missionary alliance",
-                     "evangelical", "mennonite", "amish", "calvary chapel", "vineyard"]),
+                     "evangelical", "mennonite", "amish", "calvary chapel", "vineyard", "foursquare", "full gospel", "church of christ"]),
 ]
 
 
-def _traditions(url, counties):
+def _traditions(url, pops_in):
     import openpyxl
     wb = openpyxl.load_workbook(io.BytesIO(http_get(url, timeout=900)), read_only=True, data_only=True)
     log(f"  detail sheets: {wb.sheetnames}")
@@ -61,7 +61,7 @@ def _traditions(url, counties):
     log(f"  using group={head[gi] if gi is not None else None}, tradition={head[ti] if ti is not None else None}, adherents={head[ai] if ai is not None else None}")
     if ai is None or (gi is None and ti is None):
         return {}
-    sums, pops = defaultdict(lambda: defaultdict(float)), {}
+    sums, pops = defaultdict(lambda: defaultdict(float)), dict(pops_in)
     unmapped = defaultdict(float)
     for row in it:
         try:
@@ -71,7 +71,7 @@ def _traditions(url, counties):
             continue
         if f[:2] not in STATE_BY_FIPS:
             continue
-        if pi is not None and row[pi]:
+        if pi is not None and row[pi] and f not in pops:
             pops[f] = float(row[pi])
         key = None
         if ti is not None and row[ti]:
@@ -137,7 +137,7 @@ def religion():
                 break
     log(f"  tradition columns: {[(k, head[i]) for k, i in trad_i.items()]}; total: {head[total_i] if total_i is not None else None}")
     vals = defaultdict(dict)
-    total = {}
+    total, pops = {}, {}
     for row in it:
         try:
             f = str(int(float(row[fips_i]))).zfill(5)
@@ -146,6 +146,7 @@ def religion():
             continue
         if f[:2] not in STATE_BY_FIPS or not pop:
             continue
+        pops[f] = pop
         lvl_key = f
         if pct_i is not None and row[pct_i] not in (None, ""):
             v = float(row[pct_i])
@@ -160,7 +161,7 @@ def religion():
     if not vals:
         detail = next((l for l in links if "detail" in l.lower()), None)
         if detail:
-            vals = _traditions(detail, {f: None for f in total})
+            vals = _traditions(detail, pops)
     if not total and not vals:
         raise RuntimeError("no Religion Census rows parsed")
     notes = ["U.S. Religion Census 2020 (Association of Statisticians of American Religious Bodies): adherents of congregations, divided by the 2020 Census population.",
@@ -176,7 +177,43 @@ def religion():
                {}, groups=groups_block({"religion": {k: {"county": {2020: v}} for k, v in vals.items()}}))
 
 
+def elections_github():
+    """County presidential results 2008-2024 compiled by Tony McGovern from published returns (GitHub)."""
+    base = "https://raw.githubusercontent.com/tonmcg/US_County_Level_Election_Results_08-24/master/"
+    votes = defaultdict(lambda: defaultdict(float))
+    text = http_get(base + "US_County_Level_Presidential_Results_08-16.csv", timeout=120).decode("utf-8", "replace")
+    for r in csv.DictReader(io.StringIO(text)):
+        f = (r.get("fips_code") or "").zfill(5)
+        for y in (2008, 2012):
+            try:
+                votes[(y, f)]["R"] += float(r[f"gop_{y}"]); votes[(y, f)]["D"] += float(r[f"dem_{y}"]); votes[(y, f)]["O"] += float(r[f"oth_{y}"])
+            except (KeyError, ValueError):
+                pass
+    for y in (2016, 2020, 2024):
+        text = http_get(base + f"{y}_US_County_Level_Presidential_Results.csv", timeout=120).decode("utf-8", "replace")
+        for r in csv.DictReader(io.StringIO(text)):
+            f = (r.get("county_fips") or r.get("combined_fips") or "").zfill(5)
+            try:
+                gop, dem, tot = float(r["votes_gop"]), float(r["votes_dem"]), float(r["total_votes"])
+            except (KeyError, ValueError):
+                continue
+            votes[(y, f)]["R"] += gop; votes[(y, f)]["D"] += dem; votes[(y, f)]["O"] += max(0.0, tot - gop - dem)
+    return votes, ["County presidential results compiled by Tony McGovern from published returns (github.com/tonmcg/US_County_Level_Election_Results_08-24).",
+                   "Share of all votes cast for president, including third-party candidates. Alaska reports by district, so its counties are missing."]
+
+
 def elections():
+    try:
+        votes, notes = _elections_mit()
+        source = "mit-election"
+    except Exception as e:
+        log(f"  MIT Election Lab download unavailable ({e}); using the GitHub compilation")
+        votes, notes = elections_github()
+        source = "county-returns"
+    _write_elections(votes, notes, source)
+
+
+def _elections_mit():
     meta = json.loads(http_get("https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/VOQCHQ", timeout=120))
     files = meta["data"]["latestVersion"]["files"]
     f = max((x["dataFile"] for x in files if "countypres" in x["dataFile"]["filename"].lower()), key=lambda d: d.get("filesize", 0))
@@ -210,6 +247,11 @@ def elections():
         party = (r.get("party") or "").upper()
         key = "R" if party == "REPUBLICAN" else "D" if party == "DEMOCRAT" else "O"
         votes[(int(r["year"]), fips)][key] += v
+    return votes, ["MIT Election Data and Science Lab, County Presidential Election Returns (Harvard Dataverse).",
+                   "Share of all votes cast for president, including third-party candidates. Alaska reports by district, so its counties are missing."]
+
+
+def _write_elections(votes, notes, source):
     lv = {"R": {"county": defaultdict(dict), "state": defaultdict(dict)}, "D": {"county": defaultdict(dict), "state": defaultdict(dict)}}
     st = defaultdict(lambda: defaultdict(float))
     for (y, fips), p in votes.items():
@@ -224,12 +266,10 @@ def elections():
         tot = sum(p.values())
         for k in ("R", "D"):
             lv[k]["state"][y][s] = rnd(100 * p[k] / tot, 1)
-    notes = ["MIT Election Data and Science Lab, County Presidential Election Returns (Harvard Dataverse).",
-             "Share of all votes cast for president, including third-party candidates. Alaska reports by district, so its counties are missing."]
-    metric("vote_share_republican", "Vote for the Republican presidential candidate", "Republican vote", "% of votes", "percent", "mit-election",
+    metric("vote_share_republican", "Vote for the Republican presidential candidate", "Republican vote", "% of votes", "percent", source,
            "election elections vote voting republican gop president politics", "Share of presidential votes for the Republican candidate.", notes,
            {l: dict(v) for l, v in lv["R"].items()})
-    metric("vote_share_democratic", "Vote for the Democratic presidential candidate", "Democratic vote", "% of votes", "percent", "mit-election",
+    metric("vote_share_democratic", "Vote for the Democratic presidential candidate", "Democratic vote", "% of votes", "percent", source,
            "election elections vote voting democratic democrat president politics", "Share of presidential votes for the Democratic candidate.", notes,
            {l: dict(v) for l, v in lv["D"].items()})
 

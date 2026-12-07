@@ -26,7 +26,12 @@ SUBJECT = {"uninsured": "S2701_C05_001E", "disability": "S1810_C03_001E"}
 
 
 def _flat(v):
-    return v if isinstance(v, list) else [v]
+    """Logical names ('vet') or codes ('B21001_002E') -> list of Census variable codes."""
+    out = []
+    for x in (v if isinstance(v, list) else [v]):
+        y = DETAIL.get(x, x)
+        out.extend(y if isinstance(y, list) else [y])
+    return out
 
 
 def _get(url):
@@ -99,15 +104,17 @@ def run():
         for lvl, rows in data.items():
             vals = {}
             for f, r in rows.items():
-                d = r.get(den_key)
-                present = [r.get(k) for k in _flat(num_keys) if r.get(k) is not None]
-                n = sum(present) if present and (len(present) == len(_flat(num_keys)) or num_keys is ss_keys) else None
+                d = r.get(_flat(den_key)[0])
+                codes = _flat(num_keys)
+                present = [r.get(k) for k in codes if r.get(k) is not None]
+                n = sum(present) if present and (len(present) == len(codes) or num_keys is ss_keys) else None
                 if d and n is not None:
                     vals[f] = rnd(100 * ((d - n) if invert else n) / d, 2)
             out[lvl] = {year: vals}
         return out
 
     def plain(k, scale=1.0):
+        k = _flat(k)[0] if k in DETAIL else k
         return {lvl: {year: {f: rnd(r[k] * scale, 2) for f, r in rows.items() if r.get(k) is not None}} for lvl, rows in data.items()}
 
     span = f"ACS 5-year estimates for {year - 4}–{year}, filed under {year}."
@@ -126,8 +133,9 @@ def run():
     metric("non_english_share", "Speak a language other than English at home", "Non-English at home", "% of residents 5+", "percent", src,
            "language spanish non-english bilingual speak", "Share of residents 5 and older who speak a language other than English at home.",
            [span], share("lang_en", "lang_total", invert=True))
-    commute = {lvl: {year: {f: rnd(r["commute_agg"] / r["commuters"], 1) for f, r in rows.items()
-                            if r.get("commute_agg") is not None and r.get("commuters")}} for lvl, rows in data.items()}
+    ca, cw = DETAIL["commute_agg"], DETAIL["commuters"]
+    commute = {lvl: {year: {f: rnd(r[ca] / r[cw], 1) for f, r in rows.items()
+                            if r.get(ca) is not None and r.get(cw)}} for lvl, rows in data.items()}
     metric("commute_minutes", "Average commute time", "Commute time", "minutes one way", "number", src,
            "commute commuting travel time traffic driving", "Average one-way travel time to work, for workers who don't work from home.",
            [span], commute)

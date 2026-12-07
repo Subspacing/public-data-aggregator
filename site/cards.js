@@ -11,7 +11,7 @@
   const KIND_PLURAL = { topic: "Topics", group: "Groups", place: "Places", time: "Years" };
   const SUBJECT = { bea: "Economy", "bls-laus": "Economy", "irs-soi": "Economy", "census-cbp": "Businesses", "cdc-places": "Health",
     chr: "Health", "epa-airdata": "Environment & hazards", noaa: "Environment & hazards", "fema-nri": "Environment & hazards",
-    "fema-openfema": "Environment & hazards", usrc: "Religion", "mit-election": "Elections", "fbi-cde": "Crime", "zillow-research": "Housing", "usda-ers-lram": "Food", "census-acs": "People & money", import: "Your imports" };
+    "fema-openfema": "Environment & hazards", usrc: "Religion", "mit-election": "Elections", "county-returns": "Elections", "fbi-cde": "Crime", "zillow-research": "Housing", "usda-ers-lram": "Food", "census-acs": "People & money", import: "Your imports" };
   const SYN = {
     white: "white caucasian", black: "black african american", hispanic: "hispanic latino latina latinx",
     asian: "asian", aian: "american indian native alaska indigenous", nhpi: "pacific islander native hawaiian",
@@ -30,7 +30,7 @@
   const SOURCE_SHORT = { "fbi-cde": "FBI", "zillow-research": "Zillow", "usda-ers-lram": "USDA", "census-acs": "Census Bureau", bea: "U.S. Commerce Dept. (BEA)",
     "cdc-places": "CDC", chr: "County Health Rankings (CDC data)", "bls-laus": "Bureau of Labor Statistics", "census-cbp": "Census Bureau",
     "irs-soi": "IRS", "epa-airdata": "EPA", noaa: "NOAA", "fema-nri": "FEMA", "fema-openfema": "FEMA", usrc: "U.S. Religion Census",
-    "mit-election": "MIT Election Lab" };
+    "mit-election": "MIT Election Lab", "county-returns": "Published county returns" };
   function yearSpan(m) {
     const ys = new Set(Object.values(m.levels || {}).flat());
     Object.values(m.groups || {}).forEach((d) => Object.values(d.values).forEach((v) => Object.values(v.levels || {}).flat().forEach((y) => ys.add(y))));
