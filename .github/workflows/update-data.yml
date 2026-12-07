@@ -1,0 +1,59 @@
+name: Update data
+
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Sources to run (space-separated: census zillow usda fbi). Blank = all."
+        required: false
+        default: ""
+  schedule:
+    # Crime data is rate-limited, so the FBI step runs every 2 hours until coverage is complete.
+    - cron: "23 */2 * * *"
+    # Everything else refreshes once a week (Mondays).
+    - cron: "41 9 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Pick sources
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.sources }}" ]; then
+            echo "sources=${{ github.event.inputs.sources }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "23 */2 * * *" ]; then
+            # bootstrap the base layers if they're missing, otherwise just crime
+            if [ -f site/data/geo/counties.json ]; then echo "sources=fbi" >> "$GITHUB_OUTPUT"; else echo "sources=" >> "$GITHUB_OUTPUT"; fi
+          else
+            echo "sources=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run pipeline
+        env:
+          FBI_API_KEY: ${{ secrets.FBI_API_KEY }}
+          FBI_PRIORITY_STATES: ${{ vars.FBI_PRIORITY_STATES }}
+        run: python pipeline/run.py ${{ steps.pick.outputs.sources }}
+      - name: Build standalone page
+        run: python tools/build_standalone.py
+      - name: Commit data
+        run: |
+          git config user.name "data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data cache/fbi dist
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update data ($(date -u +%Y-%m-%dT%H:%MZ))"
+          git pull --rebase -X ours origin main || true
+          git push
