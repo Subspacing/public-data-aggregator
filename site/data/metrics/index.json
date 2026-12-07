@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T04:03:20+00:00",
+  "generated": "2026-12-07T04:06:25+00:00",
   "metrics": [
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -131,7 +131,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T04:03:19+00:00"
+      "updated": "2026-12-07T04:06:25+00:00"
     },
     {
       "description": "Median household income in the past 12 months (ACS B19013).",
@@ -229,7 +229,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T04:03:19+00:00"
+      "updated": "2026-12-07T04:06:25+00:00"
     },
     {
       "description": "Total population (ACS table B01003).",
@@ -354,7 +354,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "people",
-      "updated": "2026-12-07T04:03:19+00:00"
+      "updated": "2026-12-07T04:06:25+00:00"
     },
     {
       "description": "Share of people below the federal poverty line (ACS B17001).",
@@ -452,7 +452,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T04:03:19+00:00"
+      "updated": "2026-12-07T04:06:25+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
