@@ -1,4 +1,4 @@
-/* Public Data Aggregator: front end.
+/* Data Splicer: front end.
    Static site. Reads harmonized metrics from data/ (or from window.__PDA_DATA__ in the single-file build),
    plus any datasets the visitor imports (kept in this browser). */
 (function () {

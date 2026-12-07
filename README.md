@@ -1,6 +1,6 @@
-# Public Data Aggregator
+# Data Splicer
 
-Pull public data from many sites, line it up by place and year, and compare it side by side.
+Splice public data from many sites together: line it up by place and year, and compare it side by side.
 
 Public datasets rarely share keys. The FBI reports crime by police agency, USDA reports food access by census tract, Zillow reports home values by month, and the Census Bureau uses FIPS codes. This project converts each source to the same **place** (state or county FIPS) and **year**, so any two measures can be compared directly.
 
@@ -27,7 +27,7 @@ pipeline/            Python ingest: one module per source, standard library only
 site/                the static website (no build step)
   data/              harmonized output, written by the pipeline
 cache/fbi/           compact FBI results, kept so crime coverage grows run by run
-tools/build_standalone.py   bundles site + data into dist/public-data-aggregator.html
+tools/build_standalone.py   bundles site + data into dist/data-splicer.html
 .github/workflows/update-data.yml
 ```
 
@@ -49,12 +49,12 @@ python -m http.server -d site 8000              # open http://localhost:8000
 
 ### Hosting (Cloudflare Pages)
 
-The **Deploy to Cloudflare Pages** workflow publishes `site/` to the Cloudflare Pages project `public-data-aggregator` on every site change and after every data update. It needs two repository secrets:
+The **Deploy to Cloudflare Pages** workflow publishes `site/` to the Cloudflare Pages project `data-splicer` (https://data-splicer.pages.dev) on every site change and after every data update. It needs two repository secrets:
 
 - `CLOUDFLARE_API_TOKEN`: an API token with the **Cloudflare Pages: Edit** permission
 - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
 
-`dist/public-data-aggregator.html` is also kept as a single-file copy with all the data built in.
+`dist/data-splicer.html` is also kept as a single-file copy with all the data built in.
 
 ## Adding a source
 

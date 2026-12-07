@@ -1,4 +1,4 @@
-"""Bundle the site and its data into one self-contained HTML file: dist/public-data-aggregator.html.
+"""Bundle the site and its data into one self-contained HTML file: dist/data-splicer.html.
 
 Handy for sharing or previewing without hosting. Zillow years before 2010 are trimmed to keep it small.
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-OUT = ROOT / "dist" / "public-data-aggregator.html"
+OUT = ROOT / "dist" / "data-splicer.html"
 
 
 def main():

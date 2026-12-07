@@ -16,7 +16,7 @@ METRICS_DIR = SITE_DATA / "metrics"
 GEO_DIR = SITE_DATA / "geo"
 CACHE = ROOT / "cache"
 
-UA = "public-data-aggregator/0.1 (+https://github.com/Subspacing/public-data-aggregator)"
+UA = "data-splicer/0.1 (+https://github.com/Subspacing/public-data-aggregator)"
 
 # 50 states + DC. (fips, abbr, name)
 STATES = [
