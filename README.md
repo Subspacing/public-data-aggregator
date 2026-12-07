@@ -47,10 +47,14 @@ FBI_API_KEY=... python pipeline/run.py          # or: python pipeline/run.py cen
 python -m http.server -d site 8000              # open http://localhost:8000
 ```
 
-### Viewing the site
+### Hosting (Cloudflare Pages)
 
-- Open `dist/public-data-aggregator.html` (one file with all the data built in), or
-- Turn on GitHub Pages with the `site/` folder. Pages on a private repo needs a paid GitHub plan; otherwise make the repo public.
+The **Deploy to Cloudflare Pages** workflow publishes `site/` to the Cloudflare Pages project `public-data-aggregator` on every site change and after every data update. It needs two repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: an API token with the **Cloudflare Pages: Edit** permission
+- `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
+
+`dist/public-data-aggregator.html` is also kept as a single-file copy with all the data built in.
 
 ## Adding a source
 
