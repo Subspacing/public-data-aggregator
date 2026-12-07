@@ -314,10 +314,31 @@
       html = { html: `<div class="card-note">Couldn't build this comparison: ${esc(e.message)}</div>` };
     }
     const notes = [...new Set(metrics.flatMap((m) => m.notes || []).concat(ctx.notes))];
-    const hint = unused.length ? `<div class="why">${unused.map((g) => {
+    const crimePicked = topicCards.some((c) => /^crime_/.test(c.metric));
+    const crimeByGroup = CARDS.filter((c) => c.kind === "topic" && /arrests|offenders|victims/.test(c.metric));
+    let hint = "";
+    if (unused.length) {
+      const demographic = unused.filter((g) => ["race", "ethnicity", "sex"].includes(g.dim));
+      const other = unused.filter((g) => !demographic.includes(g));
+      const rows = [];
+      if (crimePicked && demographic.length) {
+        rows.push(`<div><b>${esc(topicCards.filter((c) => /^crime_/.test(c.metric)).map((c) => c.label).join(", "))}</b> is a total for everyone: the FBI doesn't break it down by race or sex. `
+          + (crimeByGroup.length
+            ? `Crime by race and sex comes from these cards: ${crimeByGroup.map((c) => `<button class="chip" data-swapcrime="${esc(c.id)}">Use ${esc(c.label)}</button>`).join(" ")}</div>`
+            : `Crime by race and sex (the <b>Arrests</b>, <b>Offenders</b> and <b>Victims</b> cards) is still being downloaded from the FBI tonight; those cards will appear here when it's done.</div>`));
+      }
+      for (const g of crimePicked ? other : unused) {
         const fits = CARDS.filter((c) => c.kind === "topic" && supportsGroup(P.metaOf(c.metric), g)).slice(0, 6);
-        return `<div><b>${esc(g.label)}</b> doesn't apply to ${esc(topicCards.map((c) => c.label).join(" or "))}${fits.length ? `. Topics it works with: ${fits.map((c) => `<button class="chip" data-add="${esc(c.id)}">+ ${esc(c.label)}</button>`).join(" ")}` : ", and no loaded topic has that breakdown yet."}</div>`;
-      }).join("")}</div>` : "";
+        rows.push(`<div><b>${esc(g.label)}</b> doesn't apply to ${esc(topicCards.map((c) => c.label).join(" or "))}${fits.length ? `. Topics it works with: ${fits.map((c) => `<button class="chip" data-add="${esc(c.id)}">+ ${esc(c.label)}</button>`).join(" ")}` : ", and no loaded topic has that breakdown yet."}</div>`);
+      }
+      hint = `<div class="why">${rows.join("")}</div>`;
+    }
+    // race + sex picked together: separate lines, not combinations
+    const dims = new Set(groups.map((g) => (g.dim === "ethnicity" ? "race" : g.dim)));
+    if (dims.size > 1) {
+      const ex = groups.find((g) => g.dim === "sex"), ex2 = groups.find((g) => g.dim !== "sex");
+      hint += `<div class="card-note small">Groups from different categories show as separate lines${ex && ex2 ? `: <b>${esc(ex.label)}</b> means all ${esc(ex.label === "Male" ? "men" : ex.label === "Female" ? "women" : ex.label)}, and <b>${esc(ex2.label)}</b> means all ${esc(ex2.label)} people` : ""}, not combinations like "${esc(ex2 ? ex2.label : "")} ${esc(ex ? (ex.label === "Male" ? "men" : ex.label === "Female" ? "women" : ex.label) : "")}". The public data isn't published crossed that way.</div>`;
+    }
     const srcLine = metrics.map((m) => {
       const src = P.sourceOf(m.source);
       const imp = m.imported ? `${esc(m.sourceLabel || "your import")}${m.link ? ` (<a href="${esc(m.link)}" target="_blank" rel="noopener">original</a>)` : ""}` : "";
@@ -331,6 +352,10 @@
       <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</details></div>`;
     html.after && html.after(box);
     box.style.minHeight = "";
+    box.querySelectorAll("[data-swapcrime]").forEach((b) => (b.onclick = () => {
+      const keep = hand.filter((c) => !(c.kind === "topic" && /^crime_/.test(c.metric)));
+      P.setHash("cards", { c: [b.dataset.swapcrime].concat(keep.map((c) => c.id)).join(",") });
+    }));
     box.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => {
       const ids = hand.map((c) => c.id);
       if (!ids.includes(b.dataset.add)) P.setHash("cards", { c: ids.concat(b.dataset.add).join(",") });
