@@ -8,9 +8,8 @@
     "ok": true
   },
   "fbi": {
-    "at": "2026-12-07T03:38:42+00:00",
-    "error": "HTTPError: HTTP Error 503: Service Unavailable",
-    "ok": false
+    "at": "2026-12-07T04:40:57+00:00",
+    "ok": true
   },
   "usda": {
     "at": "2026-12-07T03:26:50+00:00",
