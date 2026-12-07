@@ -348,7 +348,7 @@
     const ctx = { hand, metrics, metas, groups, places, years, allYears, view, notes: [] };
     let html;
     try {
-      html = metrics.length === 1 ? oneTopic(ctx) : ctx.view === "places" ? manyTopics(ctx) : trendCompare(ctx) || ((ctx.view = "places"), manyTopics(ctx));
+      html = metrics.length === 1 ? oneTopic(ctx) : trendCompare(ctx) || snapshot(ctx, null);
     } catch (e) {
       console.error(e);
       html = { html: `<div class="card-note">Couldn't build this comparison: ${esc(e.message)}</div>` };
@@ -386,9 +386,7 @@
       const upd = m.updated ? `, downloaded ${esc(String(m.updated).slice(0, 10))}` : "";
       return `<li><b>${esc(m.short || m.name)}:</b> ${who}${upd}</li>`;
     }).join("");
-    const switcher = metrics.length >= 2 ? `<div class="seg" role="tablist" aria-label="How to compare">
-        <button role="tab" data-view="time" aria-selected="${ctx.view !== "places"}">Over time</button>
-        <button role="tab" data-view="places" aria-selected="${ctx.view === "places"}">Compare places</button></div>` : "";
+    const switcher = "";
     box.innerHTML = `${hint}<div class="card stack outcome">${switcher}${html.html}
       <div class="sources"><h3>Where these numbers come from</h3><ul>${srcLine}</ul>
         <p class="small muted">Official public data, downloaded straight from each publisher and lined up by place and year. Nothing is estimated by this site except the rates and averages described in the notes.</p></div>
@@ -598,12 +596,9 @@
     });
     lineDefs.forEach((d, i) => (d.color = (i % 8) + 1));
     const single = lineDefs.filter((d) => [...new Set([...Object.values(d.meta.levels || {}).flat()])].length < 2 && !groupOnly(d.meta));
-    if (single.length) ctx.notes.push(`${single.map((d) => d.label).join(", ")} ${single.length > 1 ? "have" : "has"} only one year of data, so ${single.length > 1 ? "they aren't" : "it isn't"} shown as a trend.`);
+    if (single.length) ctx.notes.push(`${single.map((d) => d.label).join(", ")} ${single.length > 1 ? "have" : "has"} only one year of data, so ${single.length > 1 ? "they aren't" : "it isn't"} drawn as a line and ${single.length > 1 ? "are" : "is"} shown as a snapshot below.`);
     const usable = lineDefs.filter((d) => !single.includes(d));
-    if (usable.length < 2) {
-      ctx.notes.push("Not enough topics with several years of data to compare trends, so this compares places instead.");
-      return null;
-    }
+    if (usable.length < 2) return null;
     const lo = ctx.years.length ? ctx.years[0] : null, hi = ctx.years.length > 1 ? ctx.years[ctx.years.length - 1] : null;
     const panels = places.map((p) => {
       const name = p.level === "us" ? "United States" : P.placeName(p.level, p.fips);
@@ -626,7 +621,6 @@
       return { name, lines, base, last, changes, r, n: common.length };
     }).filter((pn) => pn.lines.length >= 2);
     if (!panels.length) {
-      ctx.notes.push("These topics don't have overlapping years for the picked places, so this compares places instead.");
       return null;
     }
     const verb = (pct) => (Math.abs(pct) < 1 ? "barely changed" : `${pct > 0 ? "rose" : "fell"} ${Math.abs(pct).toFixed(0)}%`);
@@ -647,7 +641,8 @@
         ${legend(usable.map((d) => ({ label: d.label, color: d.color })))}
         <div class="row"><button class="chip" data-actual aria-pressed="false">Show actual values</button></div>
         <div class="tv-index multiples ${panels.length > 1 ? "n" + Math.min(panels.length, 2) : ""}">${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="fig" id="ti${i}"></div></div>`).join("")}</div>
-        <div class="tv-actual" hidden>${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="multiples n2">${pn.lines.map((l, j) => `<div><h3><i class="sw c${l.color}"></i>${esc(l.label)} <span class="muted small">(${esc(l.m.unit || "")})</span></h3><div class="fig" id="ta${i}_${j}"></div></div>`).join("")}</div></div>`).join("")}</div>`,
+        <div class="tv-actual" hidden>${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="multiples n2">${pn.lines.map((l, j) => `<div><h3><i class="sw c${l.color}"></i>${esc(l.label)} <span class="muted small">(${esc(l.m.unit || "")})</span></h3><div class="fig" id="ta${i}_${j}"></div></div>`).join("")}</div></div>`).join("")}</div>
+        ${single.length ? snapshot(ctx, single).html : ""}`,
       after: (box) => {
         const iv = panels.flatMap((pn) => pn.lines.flatMap((l) => l.pts.map((p) => p[1]))).filter((v) => v != null);
         const range = [Math.min(...iv, 100), Math.max(...iv, 100)];
@@ -659,6 +654,28 @@
         });
       },
     };
+  }
+
+  // --- topics with one year of data (or no shared years): latest value per place, as simple bars. No scatter plots.
+  function snapshot(ctx, only) {
+    const defs = only || ctx.metrics.flatMap((m, i) => {
+      const gs = ctx.groups.filter((g) => supportsGroup(ctx.metas[i], g));
+      return (gs.length ? gs : [null]).map((g) => ({ m, meta: ctx.metas[i], g, label: (m.short || m.name) + (g ? ` (${g.label})` : "") }));
+    });
+    const places = ctx.places.length ? ctx.places.slice(0, 6) : [{ level: "us", label: "United States" }];
+    const blocks = defs.map((d, di) => {
+      const rows = places.map((p) => {
+        const sr = placeSeries(d.m, d.meta, d.g, p);
+        const ys = Object.keys(sr).sort(), y = ys[ys.length - 1];
+        return y ? { name: p.level === "us" ? "United States" : P.placeName(p.level, p.fips), v: sr[y], y } : null;
+      }).filter(Boolean);
+      const max = Math.max(...rows.map((r) => Math.abs(r.v)), 1e-9);
+      return `<div class="snap"><h3><i class="sw c${(di % 8) + 1}"></i>${esc(d.label)} <span class="muted small">${esc(d.m.unit || "")}</span></h3>${rows.length
+        ? `<div class="bars">${rows.map((r) => `<div class="bar-row"><span>${esc(r.name)} <span class="muted small">${esc(r.y)}</span></span><span class="track"><span class="bar" style="width:${(Math.abs(r.v) / max * 100).toFixed(1)}%;--c:var(--c${(di % 8) + 1})"></span></span><span class="bv">${fmt(r.v, d.m.format)}</span></div>`).join("")}</div>`
+        : `<p class="muted small">No data for ${ctx.places.length ? "the picked places" : "the whole U.S."}${ctx.places.length ? "" : ". Add a place card, like Texas."}</p>`}</div>`;
+    });
+    return { html: `${only ? "<hr>" : `<h2>${defs.map((d) => esc(d.label)).join(" vs ")}</h2>`}
+      <p class="muted">${only ? "These have a single year of data, so they can't be drawn as a trend. Latest value:" : "These topics don't have several years of data in common, so there are no trend lines to overlay. Here is the latest value for each:"}</p>${blocks.join("")}` };
   }
 
   // --- two or more topics: places as points
