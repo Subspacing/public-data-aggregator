@@ -1,12 +1,304 @@
 {
-  "generated": "2026-12-07T04:20:37+00:00",
+  "generated": "2026-12-07T04:27:25+00:00",
   "metrics": [
+    {
+      "description": "Arrests for all offenses per 100,000 residents, by calendar year, scaled up for agencies that didn't report.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_arrests_rate",
+      "levels": {},
+      "name": "Arrests (FBI)",
+      "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
+      "short": "Arrests",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "arrests",
+        "arrested",
+        "police",
+        "fbi"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Arson: offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_arson_rate",
+      "levels": {},
+      "name": "Arson rate (FBI)",
+      "per_group_note": "",
+      "short": "Arson",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "arson",
+        "fire",
+        "property"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Aggravated assault (an attack causing serious injury or using a weapon): offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_assault_rate",
+      "levels": {},
+      "name": "Aggravated assault rate (FBI)",
+      "per_group_note": "",
+      "short": "Aggravated assault",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "assault",
+        "aggravated",
+        "attack",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Burglary (breaking into a building to commit a crime): offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_burglary_rate",
+      "levels": {},
+      "name": "Burglary rate (FBI)",
+      "per_group_note": "",
+      "short": "Burglary",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "burglary",
+        "break-in",
+        "break",
+        "in",
+        "property"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Motor vehicle theft: offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_car_theft_rate",
+      "levels": {},
+      "name": "Car theft rate (FBI)",
+      "per_group_note": "",
+      "short": "Car theft",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "car",
+        "theft",
+        "auto",
+        "theft",
+        "vehicle",
+        "stolen",
+        "cars",
+        "property"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Aggravated assaults with a gun per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_gun_assault_rate",
+      "levels": {},
+      "name": "Aggravated assaults with a gun (FBI)",
+      "per_group_note": "",
+      "short": "Gun assaults",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "gun",
+        "guns",
+        "firearm",
+        "assault",
+        "shooting"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Murders with a gun per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_gun_murder_rate",
+      "levels": {},
+      "name": "Murders with a gun (FBI)",
+      "per_group_note": "",
+      "short": "Gun murders",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "gun",
+        "guns",
+        "firearm",
+        "murder",
+        "homicide",
+        "killing",
+        "shooting"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Violent crimes involving a gun per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_gun_rate",
+      "levels": {},
+      "name": "Violent crimes involving a gun (FBI)",
+      "per_group_note": "",
+      "short": "Gun crime",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "gun",
+        "guns",
+        "firearm",
+        "firearms",
+        "shooting",
+        "shootings",
+        "handgun",
+        "rifle",
+        "weapon",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Robberies with a gun per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_gun_robbery_rate",
+      "levels": {},
+      "name": "Robberies with a gun (FBI)",
+      "per_group_note": "",
+      "short": "Gun robberies",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "gun",
+        "guns",
+        "firearm",
+        "robbery",
+        "armed",
+        "robbery",
+        "holdup"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Of murders, rapes, robberies and aggravated assaults reported to police, the percent where a gun was involved.",
+      "format": "percent",
+      "groups": {},
+      "id": "crime_gun_share",
+      "levels": {},
+      "name": "Share of violent crimes involving a gun (FBI)",
+      "per_group_note": "",
+      "short": "Gun share of violent crime",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "gun",
+        "guns",
+        "firearm",
+        "share",
+        "percent",
+        "violent",
+        "shooting"
+      ],
+      "unit": "%",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Violent crimes involving a knife per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_knife_rate",
+      "levels": {},
+      "name": "Violent crimes involving a knife (FBI)",
+      "per_group_note": "",
+      "short": "Knife crime",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "knife",
+        "knives",
+        "stabbing",
+        "cutting",
+        "weapon",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Murder and non-negligent manslaughter: offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_murder_rate",
+      "levels": {},
+      "name": "Murder rate (FBI)",
+      "per_group_note": "",
+      "short": "Murder",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "murder",
+        "homicide",
+        "killing",
+        "killings",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "People reported as offenders in violent incidents, per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_offenders_rate",
+      "levels": {},
+      "name": "Violent crime offenders (FBI)",
+      "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
+      "short": "Offenders",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "violent",
+        "offenders",
+        "suspects",
+        "perpetrators",
+        "fbi"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_property_rate",
       "levels": {
+        "county": [
+          "2019",
+          "2020",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
         "state": [
           "2019",
           "2020",
@@ -23,7 +315,91 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T03:27:25+00:00"
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Rape: offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_rape_rate",
+      "levels": {},
+      "name": "Rape rate (FBI)",
+      "per_group_note": "",
+      "short": "Rape",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "rape",
+        "sexual",
+        "assault",
+        "sex",
+        "crime",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Robbery (taking property by force or threat): offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_robbery_rate",
+      "levels": {},
+      "name": "Robbery rate (FBI)",
+      "per_group_note": "",
+      "short": "Robbery",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "robbery",
+        "robberies",
+        "mugging",
+        "holdup",
+        "violent"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Larceny-theft (theft without force, like shoplifting or stealing from cars): offenses known to police per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_theft_rate",
+      "levels": {},
+      "name": "Theft rate (FBI)",
+      "per_group_note": "",
+      "short": "Theft",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "theft",
+        "larceny",
+        "stealing",
+        "shoplifting",
+        "property"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
+    },
+    {
+      "description": "Victims of violent incidents reported to police, per 100,000 residents, by calendar year.",
+      "format": "rate",
+      "groups": {},
+      "id": "crime_victims_rate",
+      "levels": {},
+      "name": "Violent crime victims (FBI)",
+      "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
+      "short": "Victims",
+      "source": "fbi-cde",
+      "tags": [
+        "crime",
+        "violent",
+        "victims",
+        "victimization",
+        "fbi"
+      ],
+      "unit": "per 100k residents",
+      "updated": "2026-12-07T04:27:25+00:00"
     },
     {
       "description": "Murder, rape, robbery and aggravated assault offenses known to police, per 100,000 residents, by calendar year.",
@@ -31,6 +407,14 @@
       "groups": {},
       "id": "crime_violent_rate",
       "levels": {
+        "county": [
+          "2019",
+          "2020",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
         "state": [
           "2019",
           "2020",
@@ -47,7 +431,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T03:27:25+00:00"
+      "updated": "2026-12-07T04:27:25+00:00"
     },
     {
       "description": "Share of residents living in census tracts USDA flags as low-income and low-access at 1 mile (urban) / 10 miles (rural), the usual 'food desert' definition.",
