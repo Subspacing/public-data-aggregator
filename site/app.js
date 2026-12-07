@@ -258,7 +258,7 @@
           <div class="chart-wrap" id="chart"></div>
           <div class="row"><input type="search" id="find" placeholder="Find a ${lvl}…" value="${esc(p.q || "")}" style="min-width:240px">
             <span class="grow"></span>
-            <button id="tbl">Show table</button><button id="csv">Download CSV</button></div>
+            <button id="tbl">Show table</button>${EMBED ? "" : `<button id="csv">Download CSV</button>`}<button id="copy">Copy CSV</button></div>
           <div id="tablebox" hidden></div>
           <p class="small muted">Correlation shows how two measures move together, not what causes what.${droppedLog ? ` ${droppedLog} zero or negative values left out of the log scale.` : ""}</p>
         </div>
@@ -295,11 +295,17 @@
       const box = $("#tablebox"); box.hidden = !box.hidden; e.target.textContent = box.hidden ? "Show table" : "Hide table";
       if (!box.hidden) drawTable();
     });
-    $("#csv").addEventListener("click", () => {
+    const csvText = () => {
       const head = ["fips", "name", `${X.name} (${xYear})`, `${Y.name} (${yYear})`].concat(C ? [`${C.name} (${cYear})`] : []);
       const lines = [head].concat(pts.map((d) => [d.f, d.name, d.x, d.y].concat(C ? [d.c] : [])))
         .map((r) => r.map((v) => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(","));
-      download(`${X.id}_vs_${Y.id}_${lvl}.csv`, lines.join("\n"), "text/csv");
+      return lines.join("\n");
+    };
+    $("#csv")?.addEventListener("click", () => download(`${X.id}_vs_${Y.id}_${lvl}.csv`, csvText(), "text/csv"));
+    $("#copy").addEventListener("click", async (e) => {
+      try { await navigator.clipboard.writeText(csvText()); e.target.textContent = "Copied"; }
+      catch (err) { e.target.textContent = "Copy blocked"; }
+      setTimeout(() => (e.target.textContent = "Copy CSV"), 1500);
     });
   }
 
