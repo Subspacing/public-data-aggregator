@@ -50,7 +50,7 @@
     const ORDER = ["white", "black", "hispanic", "asian", "aian", "nhpi", "male", "female"];
     const rank = (x) => (ORDER.includes(x.g) ? ORDER.indexOf(x.g) : 100);
     for (const x of Object.values(groups).sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label))) {
-      cards.push({ id: `g.${x.dim}.${x.g}`, kind: "group", label: x.label, sub: x.dimLabel, kindLabel: x.dimLabel, dim: x.dim, g: x.g,
+      cards.push({ id: `g.${x.dim}.${x.g}`, kind: "group", label: x.label, sub: x.dimLabel, kindLabel: x.dim === "race" || x.dim === "ethnicity" ? "Race & ethnicity" : x.dimLabel, dim: x.dim, g: x.g,
         terms: `${x.label} ${SYN[x.g] || ""} ${x.dimLabel}`.toLowerCase() });
     }
     cards.push({ id: "p.us", kind: "place", label: "United States", sub: "All states", level: "us", terms: "united states us usa america national all states nationwide" });
@@ -225,8 +225,9 @@
       browse.innerHTML = `
         <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
         <section class="deck"><h2>Groups</h2><p class="small muted">Pick one or more to compare them side by side. Groups only apply to topics that are broken down that way.</p>
-          ${[["race", "Race"], ["ethnicity", "Ethnicity"], ["sex", "Sex / gender"], ["industry", "Industry"]].map(([dim, title]) => {
-            const gs = by("group").filter((c) => c.dim === dim);
+          ${[[["race", "ethnicity"], "Race & ethnicity"], [["sex"], "Sex / gender"], [["industry"], "Industry"]].map(([dims, title]) => {
+            const gs = by("group").filter((c) => dims.includes(c.dim));
+            const dim = dims[0];
             return gs.length ? `<h3 class="subj">${title}</h3><div class="cards${dim === "industry" ? " compact" : ""}">${gs.map((c) => cardHTML(c, { hand, compact: dim === "industry" })).join("")}</div>` : "";
           }).join("")}</section>
         <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
