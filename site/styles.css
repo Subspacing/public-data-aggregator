@@ -51,7 +51,8 @@ p { margin: 0 0 .8em; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 10px 24px; background: var(--surface-1); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--text-primary); text-decoration: none; border-radius: 8px; }
+.brand:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
 .logo svg { fill: var(--accent); display: block; }
 nav { display: flex; gap: 4px; flex-wrap: wrap; }
 nav a { text-decoration: none; color: var(--text-secondary); padding: 6px 12px; border-radius: 8px; font-weight: 550; }
