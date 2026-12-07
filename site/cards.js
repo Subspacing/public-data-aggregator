@@ -54,6 +54,7 @@
       cards.push({
         id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id, src: [src, yearSpan(m)].filter(Boolean).join(" · "),
         subject: m.imported ? "Your imports" : m.source === "fbi-cde" ? crimeSubject(m.id)
+          : m.source === "census-acs" && /home_value|renter/.test(m.id) ? "Housing"
           : m.source === "census-acs" && /college|high_school/.test(m.id) ? "Education"
           : m.source === "census-acs" && !/^(population|median_household_income|median_home_value_acs|poverty_rate)$/.test(m.id) ? "People"
           : SUBJECT[m.source] || "Other",
