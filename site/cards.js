@@ -25,6 +25,13 @@
   const MAX_SCATTER_SERIES = 3;
 
   let CARDS = null;
+  const SOURCE_SHORT = { "fbi-cde": "FBI", "zillow-research": "Zillow", "usda-ers-lram": "USDA", "census-acs": "Census Bureau", bea: "U.S. Commerce Dept. (BEA)" };
+  function yearSpan(m) {
+    const ys = new Set(Object.values(m.levels || {}).flat());
+    Object.values(m.groups || {}).forEach((d) => Object.values(d.values).forEach((v) => Object.values(v.levels || {}).flat().forEach((y) => ys.add(y))));
+    const a = [...ys].sort();
+    return a.length ? (a.length > 1 ? `${a[0]}–${a[a.length - 1]}` : a[0]) : "";
+  }
 
   // ---------- card catalog ----------
   function buildCards() {
@@ -35,8 +42,9 @@
       : /crime_(violent|property)_rate/.test(id) ? "Crime: overall" : "Crime: by type";
     for (const m of P.metricList()) {
       if (!Object.keys(m.levels || {}).length && !Object.keys(m.groups || {}).length) continue;   // no data yet
+      const src = m.imported ? (S.imports.find((x) => x.id === m.id)?.sourceLabel || "Your import") : SOURCE_SHORT[m.source] || m.source;
       cards.push({
-        id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id,
+        id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id, src: [src, yearSpan(m)].filter(Boolean).join(" · "),
         subject: m.imported ? "Your imports" : m.source === "fbi-cde" ? crimeSubject(m.id) : SUBJECT[m.source] || "Other",
         terms: [m.short, m.name, (m.tags || []).join(" "), m.description, SUBJECT[m.source]].join(" ").toLowerCase(),
       });
@@ -272,6 +280,7 @@
       title="${esc(why ? why + " (click for options)" : (o.inHand ? "Remove " : "Add ") + c.label)}"${picked && !o.inHand ? " disabled" : ""}>
       <span class="kind">${esc(c.kindLabel || KIND_LABEL[c.kind])}</span><span class="lbl">${esc(c.label)}</span>
       ${!o.compact && c.sub && c.sub !== c.label ? `<span class="sub">${esc(c.sub)}</span>` : ""}
+      ${c.src && !o.compact ? `<span class="src">Source: ${esc(c.src)}</span>` : ""}
       ${o.inHand ? `<span class="x" aria-hidden="true">×</span>` : ""}</button>`;
   }
 
@@ -309,9 +318,17 @@
         const fits = CARDS.filter((c) => c.kind === "topic" && supportsGroup(P.metaOf(c.metric), g)).slice(0, 6);
         return `<div><b>${esc(g.label)}</b> doesn't apply to ${esc(topicCards.map((c) => c.label).join(" or "))}${fits.length ? `. Topics it works with: ${fits.map((c) => `<button class="chip" data-add="${esc(c.id)}">+ ${esc(c.label)}</button>`).join(" ")}` : ", and no loaded topic has that breakdown yet."}</div>`;
       }).join("")}</div>` : "";
+    const srcLine = metrics.map((m) => {
+      const src = P.sourceOf(m.source);
+      const imp = m.imported ? `${esc(m.sourceLabel || "your import")}${m.link ? ` (<a href="${esc(m.link)}" target="_blank" rel="noopener">original</a>)` : ""}` : "";
+      const who = src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>${src.publisher && !src.name.includes(src.publisher) ? ` (${esc(src.publisher)})` : ""}` : imp || esc(m.source);
+      const upd = m.updated ? `, downloaded ${esc(String(m.updated).slice(0, 10))}` : "";
+      return `<li><b>${esc(m.short || m.name)}:</b> ${who}${upd}</li>`;
+    }).join("");
     box.innerHTML = `${hint}<div class="card stack outcome">${html.html}
-      <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}
-      <p class="small">Sources: ${[...new Set(metrics.map((m) => m.source))].map((s) => { const src = P.sourceOf(s); return src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(s); }).join(" · ")}</p></details></div>`;
+      <div class="sources"><h3>Where these numbers come from</h3><ul>${srcLine}</ul>
+        <p class="small muted">Official public data, downloaded straight from each publisher and lined up by place and year. Nothing is estimated by this site except the rates and averages described in the notes.</p></div>
+      <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</details></div>`;
     html.after && html.after(box);
     box.style.minHeight = "";
     box.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => {

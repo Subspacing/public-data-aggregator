@@ -1,26 +1,360 @@
 {
-  "sources": [
-    {"id": "fbi-cde", "name": "FBI Crime Data Explorer", "publisher": "FBI", "url": "https://cde.ucr.cjis.gov/", "kind": "API", "topics": ["crime", "public safety"], "geography": ["state", "county (via police agencies)"], "status": "built-in", "note": "Violent and property crime rates. Pulled through the FBI's API and rolled up from police agencies to counties."},
-    {"id": "zillow-research", "name": "Zillow Research", "publisher": "Zillow", "url": "https://www.zillow.com/research/data/", "kind": "Bulk CSV", "topics": ["housing", "home values", "rent"], "geography": ["state", "county", "metro", "city", "ZIP"], "status": "built-in", "note": "Typical home value (ZHVI), averaged by year."},
-    {"id": "usda-ers-lram", "name": "USDA Food Access Research Atlas (LRAM)", "publisher": "USDA Economic Research Service", "url": "https://www.ers.usda.gov/data-products/food-access-research-atlas/", "kind": "Bulk XLSX", "topics": ["food access", "food deserts", "nutrition"], "geography": ["census tract"], "status": "built-in", "note": "Distance to supermarkets by census tract, rolled up to counties and states."},
-    {"id": "census-acs", "name": "Census American Community Survey", "publisher": "U.S. Census Bureau", "url": "https://www.census.gov/programs-surveys/acs", "kind": "API", "topics": ["population", "income", "poverty", "housing"], "geography": ["state", "county", "tract", "place"], "status": "built-in", "note": "Population, income, poverty and owner-reported home value. Also used to adjust comparisons for income and poverty."},
-
-    {"id": "data-gov", "name": "Data.gov", "publisher": "U.S. General Services Administration", "url": "https://catalog.data.gov/", "kind": "CKAN catalog", "topics": ["everything federal"], "geography": ["varies"], "status": "searchable", "note": "Central federal catalog (300k+ datasets). Searchable below; CSV files can be imported."},
-    {"id": "socrata", "name": "Socrata open-data portals", "publisher": "Many cities, counties, states and agencies", "url": "https://www.opendatanetwork.com/", "kind": "Socrata catalog", "topics": ["everything local"], "geography": ["varies"], "status": "searchable", "note": "Hundreds of portals (Chicago, NYC, Seattle, LA, CDC, state governments...). Searchable below; one-click CSV import."},
-
-    {"id": "cdc-places", "name": "CDC PLACES: Local health estimates", "publisher": "CDC", "url": "https://data.cdc.gov/browse?q=PLACES%20county", "kind": "Socrata", "topics": ["health", "obesity", "diabetes"], "geography": ["county", "place", "tract"], "status": "importable", "note": "County health measures with FIPS codes. Import through portal search."},
-    {"id": "usda-fea", "name": "USDA Food Environment Atlas", "publisher": "USDA ERS", "url": "https://www.ers.usda.gov/data-products/food-environment-atlas/", "kind": "Bulk CSV", "topics": ["food", "restaurants", "SNAP", "food prices"], "geography": ["county"], "status": "importable", "note": "County CSV keyed by FIPS. Download it, then use Import."},
-    {"id": "usda-sram", "name": "USDA SNAP Retailer Access Map (SRAM)", "publisher": "USDA ERS", "url": "https://www.ers.usda.gov/data-products/food-access-research-atlas/download-the-data", "kind": "Bulk XLSX", "topics": ["food access", "SNAP"], "geography": ["census tract"], "status": "planned", "note": "Newer (2025) access measure counting all SNAP-authorized stores. Planned as a built-in connector."},
-    {"id": "bls-laus", "name": "BLS Local Area Unemployment Statistics", "publisher": "Bureau of Labor Statistics", "url": "https://www.bls.gov/lau/", "kind": "API / bulk", "topics": ["jobs", "unemployment"], "geography": ["state", "county", "metro"], "status": "planned", "note": "County unemployment rates."},
-    {"id": "bea-regional", "name": "BEA Regional Economic Accounts", "publisher": "Bureau of Economic Analysis", "url": "https://apps.bea.gov/regional/", "kind": "API", "topics": ["income", "GDP"], "geography": ["state", "county", "metro"], "status": "planned", "note": "Per-capita personal income and county GDP."},
-    {"id": "fred", "name": "FRED", "publisher": "Federal Reserve Bank of St. Louis", "url": "https://fred.stlouisfed.org/", "kind": "API", "topics": ["economy", "prices", "housing"], "geography": ["national", "state", "county", "metro"], "status": "planned", "note": "800k+ economic time series, many by county."},
-    {"id": "fhfa-hpi", "name": "FHFA House Price Index", "publisher": "Federal Housing Finance Agency", "url": "https://www.fhfa.gov/data/hpi", "kind": "Bulk CSV", "topics": ["housing", "home prices"], "geography": ["state", "county", "ZIP3", "metro"], "status": "importable", "note": "Repeat-sales price index from actual mortgage transactions. Good cross-check on Zillow."},
-    {"id": "hud-fmr", "name": "HUD Fair Market Rents", "publisher": "HUD", "url": "https://www.huduser.gov/portal/datasets/fmr.html", "kind": "API / bulk", "topics": ["housing", "rent"], "geography": ["county", "metro"], "status": "importable", "note": "Rent benchmarks by county."},
-    {"id": "epa-aqs", "name": "EPA Air Quality (AirData)", "publisher": "EPA", "url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html", "kind": "Bulk CSV", "topics": ["environment", "air quality"], "geography": ["county", "monitor"], "status": "importable", "note": "Annual air quality index by county."},
-    {"id": "eviction-lab", "name": "Eviction Lab", "publisher": "Princeton University", "url": "https://evictionlab.org/eviction-tracking/get-the-data/", "kind": "Bulk CSV", "topics": ["housing", "evictions"], "geography": ["state", "county", "tract"], "status": "importable", "note": "Eviction filing rates."},
-    {"id": "county-health-rankings", "name": "County Health Rankings", "publisher": "University of Wisconsin Population Health Institute", "url": "https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation", "kind": "Bulk CSV", "topics": ["health", "social factors"], "geography": ["county"], "status": "importable", "note": "Dozens of health and social measures, keyed by FIPS."},
-    {"id": "nces-ccd", "name": "NCES Common Core of Data", "publisher": "National Center for Education Statistics", "url": "https://nces.ed.gov/ccd/", "kind": "Bulk", "topics": ["education", "schools"], "geography": ["school", "district", "county"], "status": "listed", "note": "School and district data; needs rolling up to counties before comparing."},
-    {"id": "cdc-wonder", "name": "CDC WONDER", "publisher": "CDC", "url": "https://wonder.cdc.gov/", "kind": "Query tool", "topics": ["mortality", "births"], "geography": ["state", "county"], "status": "listed", "note": "Export a county table as text or CSV, then use Import."},
-    {"id": "census-cbp", "name": "County Business Patterns", "publisher": "U.S. Census Bureau", "url": "https://www.census.gov/programs-surveys/cbp.html", "kind": "API", "topics": ["business", "employment", "grocery stores"], "geography": ["state", "county", "ZIP"], "status": "planned", "note": "Number of establishments by industry, such as grocery stores per county."}
-  ]
+ "sources": [
+  {
+   "id": "fbi-cde",
+   "name": "FBI Crime Data Explorer",
+   "publisher": "FBI",
+   "url": "https://cde.ucr.cjis.gov/",
+   "kind": "API",
+   "topics": [
+    "crime",
+    "public safety"
+   ],
+   "geography": [
+    "state",
+    "county (via police agencies)"
+   ],
+   "status": "built-in",
+   "note": "Violent and property crime rates. Pulled through the FBI's API and rolled up from police agencies to counties."
+  },
+  {
+   "id": "zillow-research",
+   "name": "Zillow Research",
+   "publisher": "Zillow",
+   "url": "https://www.zillow.com/research/data/",
+   "kind": "Bulk CSV",
+   "topics": [
+    "housing",
+    "home values",
+    "rent"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "metro",
+    "city",
+    "ZIP"
+   ],
+   "status": "built-in",
+   "note": "Typical home value (ZHVI), averaged by year."
+  },
+  {
+   "id": "usda-ers-lram",
+   "name": "USDA Food Access Research Atlas (LRAM)",
+   "publisher": "USDA Economic Research Service",
+   "url": "https://www.ers.usda.gov/data-products/food-access-research-atlas/",
+   "kind": "Bulk XLSX",
+   "topics": [
+    "food access",
+    "food deserts",
+    "nutrition"
+   ],
+   "geography": [
+    "census tract"
+   ],
+   "status": "built-in",
+   "note": "Distance to supermarkets by census tract, rolled up to counties and states."
+  },
+  {
+   "id": "census-acs",
+   "name": "Census American Community Survey",
+   "publisher": "U.S. Census Bureau",
+   "url": "https://www.census.gov/programs-surveys/acs",
+   "kind": "API",
+   "topics": [
+    "population",
+    "income",
+    "poverty",
+    "housing"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "tract",
+    "place"
+   ],
+   "status": "built-in",
+   "note": "Population, income, poverty and owner-reported home value. Also used to adjust comparisons for income and poverty."
+  },
+  {
+   "id": "data-gov",
+   "name": "Data.gov",
+   "publisher": "U.S. General Services Administration",
+   "url": "https://catalog.data.gov/",
+   "kind": "CKAN catalog",
+   "topics": [
+    "everything federal"
+   ],
+   "geography": [
+    "varies"
+   ],
+   "status": "searchable",
+   "note": "Central federal catalog (300k+ datasets). Searchable below; CSV files can be imported."
+  },
+  {
+   "id": "socrata",
+   "name": "Socrata open-data portals",
+   "publisher": "Many cities, counties, states and agencies",
+   "url": "https://www.opendatanetwork.com/",
+   "kind": "Socrata catalog",
+   "topics": [
+    "everything local"
+   ],
+   "geography": [
+    "varies"
+   ],
+   "status": "searchable",
+   "note": "Hundreds of portals (Chicago, NYC, Seattle, LA, CDC, state governments...). Searchable below; one-click CSV import."
+  },
+  {
+   "id": "cdc-places",
+   "name": "CDC PLACES: Local health estimates",
+   "publisher": "CDC",
+   "url": "https://data.cdc.gov/browse?q=PLACES%20county",
+   "kind": "Socrata",
+   "topics": [
+    "health",
+    "obesity",
+    "diabetes"
+   ],
+   "geography": [
+    "county",
+    "place",
+    "tract"
+   ],
+   "status": "importable",
+   "note": "County health measures with FIPS codes. Import through portal search."
+  },
+  {
+   "id": "usda-fea",
+   "name": "USDA Food Environment Atlas",
+   "publisher": "USDA ERS",
+   "url": "https://www.ers.usda.gov/data-products/food-environment-atlas/",
+   "kind": "Bulk CSV",
+   "topics": [
+    "food",
+    "restaurants",
+    "SNAP",
+    "food prices"
+   ],
+   "geography": [
+    "county"
+   ],
+   "status": "importable",
+   "note": "County CSV keyed by FIPS. Download it, then use Import."
+  },
+  {
+   "id": "usda-sram",
+   "name": "USDA SNAP Retailer Access Map (SRAM)",
+   "publisher": "USDA ERS",
+   "url": "https://www.ers.usda.gov/data-products/food-access-research-atlas/download-the-data",
+   "kind": "Bulk XLSX",
+   "topics": [
+    "food access",
+    "SNAP"
+   ],
+   "geography": [
+    "census tract"
+   ],
+   "status": "planned",
+   "note": "Newer (2025) access measure counting all SNAP-authorized stores. Planned as a built-in connector."
+  },
+  {
+   "id": "bls-laus",
+   "name": "BLS Local Area Unemployment Statistics",
+   "publisher": "Bureau of Labor Statistics",
+   "url": "https://www.bls.gov/lau/",
+   "kind": "API / bulk",
+   "topics": [
+    "jobs",
+    "unemployment"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "metro"
+   ],
+   "status": "planned",
+   "note": "County unemployment rates."
+  },
+  {
+   "id": "bea",
+   "name": "Bureau of Economic Analysis: Regional Accounts",
+   "publisher": "U.S. Department of Commerce, Bureau of Economic Analysis",
+   "url": "https://apps.bea.gov/regional/downloadzip.htm",
+   "kind": "Bulk CSV",
+   "topics": [
+    "GDP",
+    "industries",
+    "personal income"
+   ],
+   "geography": [
+    "state",
+    "county"
+   ],
+   "status": "built-in",
+   "note": "GDP, GDP by industry, and personal income per person."
+  },
+  {
+   "id": "fred",
+   "name": "FRED",
+   "publisher": "Federal Reserve Bank of St. Louis",
+   "url": "https://fred.stlouisfed.org/",
+   "kind": "API",
+   "topics": [
+    "economy",
+    "prices",
+    "housing"
+   ],
+   "geography": [
+    "national",
+    "state",
+    "county",
+    "metro"
+   ],
+   "status": "planned",
+   "note": "800k+ economic time series, many by county."
+  },
+  {
+   "id": "fhfa-hpi",
+   "name": "FHFA House Price Index",
+   "publisher": "Federal Housing Finance Agency",
+   "url": "https://www.fhfa.gov/data/hpi",
+   "kind": "Bulk CSV",
+   "topics": [
+    "housing",
+    "home prices"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "ZIP3",
+    "metro"
+   ],
+   "status": "importable",
+   "note": "Repeat-sales price index from actual mortgage transactions. Good cross-check on Zillow."
+  },
+  {
+   "id": "hud-fmr",
+   "name": "HUD Fair Market Rents",
+   "publisher": "HUD",
+   "url": "https://www.huduser.gov/portal/datasets/fmr.html",
+   "kind": "API / bulk",
+   "topics": [
+    "housing",
+    "rent"
+   ],
+   "geography": [
+    "county",
+    "metro"
+   ],
+   "status": "importable",
+   "note": "Rent benchmarks by county."
+  },
+  {
+   "id": "epa-aqs",
+   "name": "EPA Air Quality (AirData)",
+   "publisher": "EPA",
+   "url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+   "kind": "Bulk CSV",
+   "topics": [
+    "environment",
+    "air quality"
+   ],
+   "geography": [
+    "county",
+    "monitor"
+   ],
+   "status": "importable",
+   "note": "Annual air quality index by county."
+  },
+  {
+   "id": "eviction-lab",
+   "name": "Eviction Lab",
+   "publisher": "Princeton University",
+   "url": "https://evictionlab.org/eviction-tracking/get-the-data/",
+   "kind": "Bulk CSV",
+   "topics": [
+    "housing",
+    "evictions"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "tract"
+   ],
+   "status": "importable",
+   "note": "Eviction filing rates."
+  },
+  {
+   "id": "county-health-rankings",
+   "name": "County Health Rankings",
+   "publisher": "University of Wisconsin Population Health Institute",
+   "url": "https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation",
+   "kind": "Bulk CSV",
+   "topics": [
+    "health",
+    "social factors"
+   ],
+   "geography": [
+    "county"
+   ],
+   "status": "importable",
+   "note": "Dozens of health and social measures, keyed by FIPS."
+  },
+  {
+   "id": "nces-ccd",
+   "name": "NCES Common Core of Data",
+   "publisher": "National Center for Education Statistics",
+   "url": "https://nces.ed.gov/ccd/",
+   "kind": "Bulk",
+   "topics": [
+    "education",
+    "schools"
+   ],
+   "geography": [
+    "school",
+    "district",
+    "county"
+   ],
+   "status": "listed",
+   "note": "School and district data; needs rolling up to counties before comparing."
+  },
+  {
+   "id": "cdc-wonder",
+   "name": "CDC WONDER",
+   "publisher": "CDC",
+   "url": "https://wonder.cdc.gov/",
+   "kind": "Query tool",
+   "topics": [
+    "mortality",
+    "births"
+   ],
+   "geography": [
+    "state",
+    "county"
+   ],
+   "status": "listed",
+   "note": "Export a county table as text or CSV, then use Import."
+  },
+  {
+   "id": "census-cbp",
+   "name": "County Business Patterns",
+   "publisher": "U.S. Census Bureau",
+   "url": "https://www.census.gov/programs-surveys/cbp.html",
+   "kind": "API",
+   "topics": [
+    "business",
+    "employment",
+    "grocery stores"
+   ],
+   "geography": [
+    "state",
+    "county",
+    "ZIP"
+   ],
+   "status": "planned",
+   "note": "Number of establishments by industry, such as grocery stores per county."
+  }
+ ]
 }

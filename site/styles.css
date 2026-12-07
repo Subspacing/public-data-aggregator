@@ -231,3 +231,8 @@ body.details .detail { display: block !important; }
 .why { position: relative; padding: 12px 40px 12px 14px; border-radius: 12px; border: 1px solid var(--warn); background: color-mix(in oklab, var(--warn) 8%, var(--surface-1)); }
 .why-alt { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .why-x { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 1.1rem; padding: 4px 8px; }
+
+.dcard .src { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+.sources { border-top: 1px solid var(--border); padding-top: 10px; }
+.sources h3 { font-size: .9rem; margin: 0 0 4px; }
+.sources ul { margin: 0 0 6px; padding-left: 18px; font-size: .88rem; }
