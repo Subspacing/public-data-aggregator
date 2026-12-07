@@ -10,6 +10,7 @@ import sys
 import traceback
 
 import census
+import fbi_probe
 import fbi
 import usda
 import zillow
@@ -17,6 +18,7 @@ from common import METRICS_DIR, SITE_DATA, log, now_iso, read_json, write_json
 
 # census first: it writes the geography tables the others match against
 SOURCES = {"census": census.run, "zillow": zillow.run, "usda": usda.run, "fbi": fbi.run}
+EXTRA = {"fbi_probe": fbi_probe.run}  # only when asked for by name
 
 
 def build_index(status: dict):
@@ -41,7 +43,10 @@ def build_index(status: dict):
 
 
 def main(argv):
-    wanted = [a for a in argv if a in SOURCES] or ([] if "index" in argv else list(SOURCES))
+    for k, f in EXTRA.items():
+        if k in argv:
+            f()
+    wanted = [a for a in argv if a in SOURCES] or ([] if ("index" in argv or any(a in EXTRA for a in argv)) else list(SOURCES))
     status, failed = {}, []
     for name in wanted:
         try:
