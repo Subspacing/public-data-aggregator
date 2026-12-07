@@ -92,13 +92,16 @@ def run():
         except Exception as e:
             log(f"  subject tables failed at {lvl}: {e}")
 
+    ss_keys = ss
+
     def share(num_keys, den_key, invert=False):
         out = {}
         for lvl, rows in data.items():
             vals = {}
             for f, r in rows.items():
                 d = r.get(den_key)
-                n = sum(r.get(k) or 0 for k in _flat(num_keys)) if all(r.get(k) is not None for k in _flat(num_keys)) else None
+                present = [r.get(k) for k in _flat(num_keys) if r.get(k) is not None]
+                n = sum(present) if present and (len(present) == len(_flat(num_keys)) or num_keys is ss_keys) else None
                 if d and n is not None:
                     vals[f] = rnd(100 * ((d - n) if invert else n) / d, 2)
             out[lvl] = {year: vals}

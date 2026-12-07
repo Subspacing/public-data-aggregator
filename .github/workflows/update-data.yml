@@ -48,6 +48,7 @@ jobs:
           FBI_API_KEY: ${{ secrets.FBI_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           FBI_PRIORITY_STATES: ${{ vars.FBI_PRIORITY_STATES }}
+          BLS_CONTACT_EMAIL: ${{ vars.BLS_CONTACT_EMAIL }}
         run: python pipeline/run.py ${{ steps.pick.outputs.sources }}
       - name: Commit data
         run: |

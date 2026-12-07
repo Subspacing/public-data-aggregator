@@ -26,9 +26,17 @@ def epa():
     med, bad = {}, {}
     for y in range(FIRST, this):
         try:
-            blob = http_get(f"https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_{y}.zip", timeout=120, retries=2)
+            blob = http_get(f"https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_{y}.zip", timeout=120, retries=2,
+                            headers={"User-Agent": "Mozilla/5.0 (compatible; data-splicer/0.1; +https://github.com/Subspacing/public-data-aggregator)",
+                                     "Accept": "application/zip,*/*", "Accept-Language": "en-US,en;q=0.9",
+                                     "Referer": "https://aqs.epa.gov/aqsweb/airdata/download_files.html"})
         except Exception as e:
             log(f"  EPA {y}: {e}")
+            if y == FIRST and "closed connection" in str(e):
+                try:
+                    http_get("https://aqs.epa.gov/aqsweb/airdata/download_files.html", timeout=30, retries=1)
+                except Exception as e2:
+                    raise RuntimeError(f"EPA's AirData server refuses connections from this runner ({e2})")
             continue
         zf = zipfile.ZipFile(io.BytesIO(blob))
         text = zf.read(zf.namelist()[0]).decode("latin-1")
@@ -118,9 +126,15 @@ NRI_COLS = [  # column, id, name, short, words
 ]
 
 
-def fema():
+def nri():
     pop = latest_pop()
-    blob = http_get("https://hazards.fema.gov/nri/Content/StaticDocuments/DataDownload//NRI_Table_Counties/NRI_Table_Counties.zip", timeout=600)
+    page = http_get("https://hazards.fema.gov/nri/data-resources", timeout=60).decode("utf-8", "replace")
+    links = re.findall(r'href="([^"]*NRI_Table_Counties[^"]*\.zip)"', page, re.I)
+    if not links:
+        raise RuntimeError("NRI county table link not found on the data page")
+    url = links[0] if links[0].startswith("http") else "https://hazards.fema.gov" + ("" if links[0].startswith("/") else "/nri/") + links[0]
+    log(f"  NRI link: {url}")
+    blob = http_get(url, timeout=600)
     zf = zipfile.ZipFile(io.BytesIO(blob))
     name = max((n for n in zf.namelist() if n.lower().endswith(".csv")), key=lambda n: zf.getinfo(n).file_size)
     log(f"  FEMA NRI: {name}")
@@ -145,7 +159,10 @@ def fema():
                ["FEMA National Risk Index. Scores rank counties against each other; they aren't probabilities.",
                 "State values are averages of their counties, weighted by population."],
                {"county": {year: {f: rnd(v, 1) for f, v in vals.items()}}, "state": {year: {s: rnd(v, 1) for s, v in state_rollup(vals, pop).items()}}})
-    # disaster declarations
+
+
+
+def disasters():
     counts, st_counts = {}, {}
     skip = 0
     while True:
@@ -177,13 +194,13 @@ def fema():
 def run():
     log("[environment] EPA air, NOAA climate, FEMA hazards")
     errs = []
-    for f in (epa, noaa, fema):
+    for f in (epa, noaa, nri, disasters):
         try:
             f()
         except Exception as e:
             log(f"  {f.__name__} failed: {e}")
             errs.append(f"{f.__name__}: {e}")
-    if len(errs) == 3:
+    if len(errs) == 4:
         raise RuntimeError("; ".join(errs))
 
 

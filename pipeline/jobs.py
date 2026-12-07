@@ -20,6 +20,10 @@ BLS_UA = {"User-Agent": "data-splicer/0.1 (public data comparison site; https://
 
 def bls():
     import openpyxl
+    email = os.environ.get("BLS_CONTACT_EMAIL", "").strip()
+    if email:
+        BLS_UA["User-Agent"] = f"data-splicer/0.1 ({email}; https://github.com/Subspacing/public-data-aggregator)"
+        BLS_UA["From"] = email
     this = dt.date.today().year
     lf, un = {"county": {}, "state": {}}, {"county": {}, "state": {}}
     got = []
@@ -30,7 +34,7 @@ def bls():
         except Exception as e:
             log(f"  BLS {y}: {e}")
             if "403" in str(e):
-                raise RuntimeError("BLS refused the download (HTTP 403). It wants a contact email in automated requests.")
+                raise RuntimeError("BLS refused the download (HTTP 403). Set the BLS_CONTACT_EMAIL repository variable to a contact email.")
             continue
         ws = openpyxl.load_workbook(io.BytesIO(blob), read_only=True, data_only=True).worksheets[0]
         for row in ws.iter_rows(values_only=True):

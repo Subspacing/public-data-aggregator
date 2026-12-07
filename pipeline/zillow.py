@@ -1,6 +1,6 @@
 """Zillow Home Value Index (ZHVI), typical home value, all homes, mid-tier, smoothed & seasonally adjusted.
 
-Monthly values are averaged into calendar years (a year needs >= 6 months to count).
+Monthly values are averaged into calendar years (complete years only).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _annualize(row: dict, date_cols: list[str]) -> dict:
                 by_year[int(c[:4])].append(float(v))
             except ValueError:
                 pass
-    return {y: round(sum(v) / len(v)) for y, v in by_year.items() if len(v) >= 6 and y >= FIRST_YEAR}
+    return {y: round(sum(v) / len(v)) for y, v in by_year.items() if len(v) == 12 and y >= FIRST_YEAR}  # full years only
 
 
 def run():

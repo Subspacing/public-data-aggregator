@@ -21,6 +21,74 @@ TRADITIONS = [  # (key, words to find in a column header)
 ]
 
 
+KEYWORDS = [  # group name keywords -> tradition, used when the file has no tradition column
+    ("lds", ["latter-day", "latter day"]), ("jewish", ["jewish", "judaism", "chabad", "reform judaism", "conservative judaism"]),
+    ("muslim", ["muslim", "islam"]), ("catholic", ["catholic church"]),
+    ("orthodox", ["orthodox church", "greek orthodox", "russian orthodox", "antiochian", "serbian orthodox", "coptic", "armenian apostolic"]),
+    ("black_protestant", ["african methodist", "national baptist", "church of god in christ", "progressive national baptist",
+                          "christian methodist episcopal", "missionary baptist", "full gospel baptist"]),
+    ("mainline", ["united methodist", "evangelical lutheran church in america", "presbyterian church (u.s.a.)", "episcopal church",
+                  "united church of christ", "american baptist churches", "disciples of christ", "reformed church in america", "moravian"]),
+    ("evangelical", ["southern baptist", "non-denominational", "nondenominational", "assemblies of god", "lutheran church--missouri",
+                     "lutheran church-missouri", "church of the nazarene", "seventh-day adventist", "churches of christ", "church of god",
+                     "presbyterian church in america", "independent", "pentecostal", "baptist", "wesleyan", "christian and missionary alliance",
+                     "evangelical", "mennonite", "amish", "calvary chapel", "vineyard"]),
+]
+
+
+def _traditions(url, counties):
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(http_get(url, timeout=900)), read_only=True, data_only=True)
+    log(f"  detail sheets: {wb.sheetnames}")
+    ws = next((wb[n] for n in wb.sheetnames if "count" in n.lower()), None)
+    if ws is None:
+        return {}
+    it = ws.iter_rows(values_only=True)
+    head = None
+    for i, row in enumerate(it):
+        cells = [str(c or "").strip().lower() for c in row]
+        if any("fips" in c for c in cells) and any("adherent" in c for c in cells):
+            head = cells
+            break
+        if i > 20:
+            return {}
+    log(f"  detail columns: {head[:20]}")
+    fi = next(i for i, h in enumerate(head) if "fips" in h)
+    pi = next((i for i, h in enumerate(head) if "population" in h), None)
+    gi = next((i for i, h in enumerate(head) if h in ("group name", "group", "religious body", "name") or "group name" in h), None)
+    ti = next((i for i, h in enumerate(head) if "tradition" in h), None)
+    ai = next((i for i, h in enumerate(head) if h == "adherents"), None) or next((i for i, h in enumerate(head) if "adherent" in h and "%" not in h and "rate" not in h and "per" not in h), None)
+    log(f"  using group={head[gi] if gi is not None else None}, tradition={head[ti] if ti is not None else None}, adherents={head[ai] if ai is not None else None}")
+    if ai is None or (gi is None and ti is None):
+        return {}
+    sums, pops = defaultdict(lambda: defaultdict(float)), {}
+    unmapped = defaultdict(float)
+    for row in it:
+        try:
+            f = str(int(float(row[fi]))).zfill(5)
+            a = float(row[ai] or 0)
+        except (TypeError, ValueError):
+            continue
+        if f[:2] not in STATE_BY_FIPS:
+            continue
+        if pi is not None and row[pi]:
+            pops[f] = float(row[pi])
+        key = None
+        if ti is not None and row[ti]:
+            t = str(row[ti]).lower()
+            key = next((k for k, w in TRADITIONS if any(x in t for x in w)), None)
+        if key is None and gi is not None and row[gi]:
+            g = str(row[gi]).lower()
+            key = next((k for k, w in KEYWORDS if any(x in g for x in w)), None)
+            if key is None:
+                unmapped[str(row[gi])] += a
+                key = "other"
+        sums[key or "other"][f] += a
+    top = sorted(unmapped.items(), key=lambda x: -x[1])[:15]
+    log(f"  largest groups counted as 'other': {top}")
+    return {k: {f: rnd(100 * v / pops[f], 2) for f, v in d.items() if pops.get(f)} for k, d in sums.items()}
+
+
 def religion():
     import openpyxl
     links = []
@@ -59,7 +127,8 @@ def religion():
     low = [h.lower() for h in head]
     fips_i = next(i for i, h in enumerate(low) if "fips" in h)
     pop_i = next((i for i, h in enumerate(low) if "population" in h), None)
-    total_i = next((i for i, h in enumerate(low) if "adherent" in h and ("total" in h or "all" in h) and "rate" not in h and "%" not in h), None)
+    pct_i = next((i for i, h in enumerate(low) if "adherents as % of population" in h), None)
+    total_i = next((i for i, h in enumerate(low) if h == "adherents"), None)
     trad_i = {}
     for key, words in TRADITIONS:
         for i, h in enumerate(low):
@@ -78,13 +147,20 @@ def religion():
         if f[:2] not in STATE_BY_FIPS or not pop:
             continue
         lvl_key = f
-        if total_i is not None and row[total_i] not in (None, ""):
+        if pct_i is not None and row[pct_i] not in (None, ""):
+            v = float(row[pct_i])
+            total[lvl_key] = rnd(v * 100 if v <= 3 else v, 1)  # fraction or percent
+        elif total_i is not None and row[total_i] not in (None, ""):
             total[lvl_key] = rnd(100 * float(row[total_i]) / pop, 1)
         for k, i in trad_i.items():
             try:
                 vals[k][lvl_key] = rnd(100 * float(row[i] or 0) / pop, 2)
             except (TypeError, ValueError):
                 pass
+    if not vals:
+        detail = next((l for l in links if "detail" in l.lower()), None)
+        if detail:
+            vals = _traditions(detail, {f: None for f in total})
     if not total and not vals:
         raise RuntimeError("no Religion Census rows parsed")
     notes = ["U.S. Religion Census 2020 (Association of Statisticians of American Religious Bodies): adherents of congregations, divided by the 2020 Census population.",
@@ -105,7 +181,11 @@ def elections():
     files = meta["data"]["latestVersion"]["files"]
     f = max((x["dataFile"] for x in files if "countypres" in x["dataFile"]["filename"].lower()), key=lambda d: d.get("filesize", 0))
     log(f"  MIT election file: {f['filename']}")
-    text = http_get(f"https://dataverse.harvard.edu/api/access/datafile/{f['id']}?format=original", timeout=600).decode("utf-8", "replace")
+    try:
+        text = http_get(f"https://dataverse.harvard.edu/api/access/datafile/{f['id']}?format=original", timeout=600).decode("utf-8", "replace")
+    except Exception as e:
+        log(f"  original format refused ({e}); using the tab-separated version")
+        text = http_get(f"https://dataverse.harvard.edu/api/access/datafile/{f['id']}", timeout=600).decode("utf-8", "replace")
     delim = "\t" if text[:500].count("\t") > text[:500].count(",") else ","
     rows = list(csv.DictReader(io.StringIO(text), delimiter=delim))
     has_total = defaultdict(bool)

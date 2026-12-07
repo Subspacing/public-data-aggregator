@@ -178,7 +178,8 @@
   async function render(app, params) {
     if (!CARDS || CARDS.__imports !== S.imports.length) { CARDS = buildCards(); CARDS.__imports = S.imports.length; }
     const hand = (params.c || "").split(",").map(cardById).filter(Boolean);
-    const setHand = (h) => P.setHash("cards", h.length ? { c: h.map((c) => c.id).join(",") } : {});
+    const view = params.v || "time";
+    const setHand = (h) => P.setHash("cards", h.length ? { c: h.map((c) => c.id).join(","), ...(view !== "time" ? { v: view } : {}) } : {});
 
     app.innerHTML = `
       <div class="stack">
@@ -256,7 +257,7 @@
     drawSearch();
     if (!hand.length) q.focus({ preventScroll: true });
 
-    await renderResult(app.querySelector("#result"), hand);
+    await renderResult(app.querySelector("#result"), hand, view);
   }
 
   // a greyed-out card was clicked: say why, and offer topics that do work with it
@@ -295,7 +296,7 @@
   }
 
   // ---------- turning a hand into a comparison ----------
-  async function renderResult(box, hand) {
+  async function renderResult(box, hand, view = "time") {
     const topicCards = hand.filter((c) => c.kind === "topic");
     const groups = hand.filter((c) => c.kind === "group");
     const places = hand.filter((c) => c.kind === "place");
@@ -315,10 +316,10 @@
     const unused = groups.filter((g) => !topicCards.some((c) => supportsGroup(P.metaOf(c.metric), g)));
     const metrics = await Promise.all(topicCards.map((c) => P.getMetric(c.metric)));
     const metas = topicCards.map((c) => P.metaOf(c.metric));
-    const ctx = { hand, metrics, metas, groups, places, years, allYears, notes: [] };
+    const ctx = { hand, metrics, metas, groups, places, years, allYears, view, notes: [] };
     let html;
     try {
-      html = metrics.length === 1 ? oneTopic(ctx) : manyTopics(ctx);
+      html = metrics.length === 1 ? oneTopic(ctx) : ctx.view === "places" ? manyTopics(ctx) : trendCompare(ctx) || ((ctx.view = "places"), manyTopics(ctx));
     } catch (e) {
       console.error(e);
       html = { html: `<div class="card-note">Couldn't build this comparison: ${esc(e.message)}</div>` };
@@ -356,12 +357,28 @@
       const upd = m.updated ? `, downloaded ${esc(String(m.updated).slice(0, 10))}` : "";
       return `<li><b>${esc(m.short || m.name)}:</b> ${who}${upd}</li>`;
     }).join("");
-    box.innerHTML = `${hint}<div class="card stack outcome">${html.html}
+    const switcher = metrics.length >= 2 ? `<div class="seg" role="tablist" aria-label="How to compare">
+        <button role="tab" data-view="time" aria-selected="${ctx.view !== "places"}">Over time</button>
+        <button role="tab" data-view="places" aria-selected="${ctx.view === "places"}">Compare places</button></div>` : "";
+    box.innerHTML = `${hint}<div class="card stack outcome">${switcher}${html.html}
       <div class="sources"><h3>Where these numbers come from</h3><ul>${srcLine}</ul>
         <p class="small muted">Official public data, downloaded straight from each publisher and lined up by place and year. Nothing is estimated by this site except the rates and averages described in the notes.</p></div>
       <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</details></div>`;
     html.after && html.after(box);
     box.style.minHeight = "";
+    box.querySelectorAll(".seg [data-view]").forEach((b) => (b.onclick = () => {
+      const q = { c: hand.map((c) => c.id).join(",") };
+      if (b.dataset.view !== "time") q.v = b.dataset.view;
+      P.setHash("cards", q);
+    }));
+    box.querySelectorAll("[data-actual]").forEach((b) => (b.onclick = () => {
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on);
+      b.textContent = on ? "Show as % change" : "Show actual values";
+      box.querySelectorAll(".tv-index").forEach((e) => (e.hidden = on));
+      box.querySelectorAll(".tv-actual").forEach((e) => (e.hidden = !on));
+      if (on) box.dispatchEvent(new Event("draw-actual"));
+    }));
     box.querySelectorAll("[data-swapcrime]").forEach((b) => (b.onclick = () => {
       const keep = hand.filter((c) => !(c.kind === "topic" && /^crime_/.test(c.metric)));
       P.setHash("cards", { c: [b.dataset.swapcrime].concat(keep.map((c) => c.id)).join(",") });
@@ -512,6 +529,107 @@
       }
     }
     return rows.length ? `<div class="headline">${rows.slice(0, 8).join("")}</div>` : "";
+  }
+
+  // --- two or more topics over time: each line indexed to 100 in the first shared year
+  const SUM_IDS = /^(gdp|population|disaster_declarations)$/;
+  function placeSeries(m, meta, group, place) {
+    // {year: value} for a place; "us" = all states combined (summed or population-weighted)
+    const g = group && supportsGroup(meta, group) ? group : null;
+    if (!place || place.level === "us") {
+      const out = {};
+      for (const y of metaYears(meta, g, "state")) {
+        const v = vals(m, g, "state", y);
+        let num = 0, den = 0;
+        for (const [f, x] of Object.entries(v)) {
+          const w = SUM_IDS.test(m.id) ? 1 : S.geo.state[f]?.pop || 0;
+          if (!w) continue;
+          num += x * w; den += SUM_IDS.test(m.id) ? 0 : w;
+        }
+        const n = Object.keys(v).length;
+        if (n >= 40) out[y] = SUM_IDS.test(m.id) ? num : num / den;   // need most states for a fair national figure
+      }
+      return out;
+    }
+    let level = place.level, fips = place.fips;
+    if (level === "county" && !hasLevel(meta, "county")) { level = "state"; fips = fips.slice(0, 2); }
+    const out = {};
+    for (const y of metaYears(meta, g, level)) { const v = vals(m, g, level, y)[fips]; if (v != null) out[y] = v; }
+    return out;
+  }
+
+  function trendCompare(ctx) {
+    const { metrics, metas } = ctx;
+    const places = ctx.places.length ? ctx.places.slice(0, 4) : [{ level: "us", label: "United States" }];
+    // one line per topic (or topic × group when the topic has the picked groups)
+    const lineDefs = [];
+    metrics.forEach((m, i) => {
+      const gs = ctx.groups.filter((g) => supportsGroup(metas[i], g));
+      (gs.length ? gs : [null]).forEach((g) => lineDefs.push({ m, meta: metas[i], g, label: (m.short || m.name) + (g ? ` (${g.label})` : "") }));
+    });
+    lineDefs.forEach((d, i) => (d.color = (i % 8) + 1));
+    const single = lineDefs.filter((d) => [...new Set([...Object.values(d.meta.levels || {}).flat()])].length < 2 && !groupOnly(d.meta));
+    if (single.length) ctx.notes.push(`${single.map((d) => d.label).join(", ")} ${single.length > 1 ? "have" : "has"} only one year of data, so ${single.length > 1 ? "they aren't" : "it isn't"} shown as a trend.`);
+    const usable = lineDefs.filter((d) => !single.includes(d));
+    if (usable.length < 2) {
+      ctx.notes.push("Not enough topics with several years of data to compare trends, so this compares places instead.");
+      return null;
+    }
+    const lo = ctx.years.length ? ctx.years[0] : null, hi = ctx.years.length > 1 ? ctx.years[ctx.years.length - 1] : null;
+    const panels = places.map((p) => {
+      const name = p.level === "us" ? "United States" : P.placeName(p.level, p.fips);
+      const raw = usable.map((d) => {
+        let sr = placeSeries(d.m, d.meta, d.g, p);
+        if (lo) sr = Object.fromEntries(Object.entries(sr).filter(([y]) => y >= lo && (!hi || y <= hi)));
+        return { ...d, sr };
+      }).filter((d) => Object.keys(d.sr).length >= 2);
+      const common = raw.length ? Object.keys(raw[0].sr).filter((y) => raw.every((d) => d.sr[y] != null)).sort() : [];
+      const base = common[0], last = common[common.length - 1];
+      const years = [...new Set(raw.flatMap((d) => Object.keys(d.sr)))].sort();
+      const lines = raw.map((d) => ({
+        label: d.label, color: d.color, m: d.m,
+        pts: years.map((y) => [y, base && d.sr[y] != null && d.sr[base] ? (d.sr[y] / d.sr[base]) * 100 : null, d.sr[y]]),
+        actual: years.map((y) => [y, d.sr[y] ?? null]),
+      }));
+      const changes = base && last && base !== last ? raw.map((d) => ({ label: d.label, color: d.color, pct: (d.sr[last] / d.sr[base] - 1) * 100 })) : [];
+      let r = NaN;
+      if (raw.length >= 2 && common.length >= 4) r = Stats.pearson(common.map((y) => raw[0].sr[y]), common.map((y) => raw[1].sr[y]));
+      return { name, lines, base, last, changes, r, n: common.length };
+    }).filter((pn) => pn.lines.length >= 2);
+    if (!panels.length) {
+      ctx.notes.push("These topics don't have overlapping years for the picked places, so this compares places instead.");
+      return null;
+    }
+    const verb = (pct) => (Math.abs(pct) < 1 ? "barely changed" : `${pct > 0 ? "rose" : "fell"} ${Math.abs(pct).toFixed(0)}%`);
+    const sentence = (pn) => {
+      if (!pn.changes.length) return `<p class="summary">${esc(pn.name)}: the topics don't share a span of years.</p>`;
+      const parts = pn.changes.map((c) => `<i class="sw c${c.color}"></i><b>${esc(c.label)}</b> ${verb(c.pct)}`);
+      const [a, b] = pn.changes;
+      const same = a && b && Math.sign(a.pct) === Math.sign(b.pct) && Math.abs(a.pct) >= 1 && Math.abs(b.pct) >= 1;
+      const opposite = a && b && Math.sign(a.pct) !== Math.sign(b.pct) && Math.abs(a.pct) >= 1 && Math.abs(b.pct) >= 1;
+      return `<p class="summary">${places.length > 1 || ctx.places.length ? `In ${esc(pn.name)}, from` : `Across the U.S., from`} ${esc(pn.base)} to ${esc(pn.last)}: ${parts.join(", ")}.
+        ${same ? " They moved in the same direction." : opposite ? " They moved in opposite directions." : ""}
+        ${isFinite(pn.r) ? `<span class="detail small muted"> Year-by-year correlation r = ${pn.r.toFixed(2)} over ${pn.n} years. Things that change over time often move together by coincidence, so treat this as a description, not a cause.</span>` : ""}</p>`;
+    };
+    return {
+      html: `<h2>${usable.map((d) => esc(d.label)).join(" vs ")}${places.length === 1 ? " · " + esc(panels[0].name) : ""}</h2>
+        <p class="muted">Each line starts at 100 in the first year they all have data, so you can see how much each rose or fell, whatever its units. Hover for actual values.</p>
+        ${panels.map(sentence).join("")}
+        ${legend(usable.map((d) => ({ label: d.label, color: d.color })))}
+        <div class="row"><button class="chip" data-actual aria-pressed="false">Show actual values</button></div>
+        <div class="tv-index multiples ${panels.length > 1 ? "n" + Math.min(panels.length, 2) : ""}">${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="fig" id="ti${i}"></div></div>`).join("")}</div>
+        <div class="tv-actual" hidden>${panels.map((pn, i) => `<div>${panels.length > 1 ? `<h3>${esc(pn.name)}</h3>` : ""}<div class="multiples n2">${pn.lines.map((l, j) => `<div><h3><i class="sw c${l.color}"></i>${esc(l.label)} <span class="muted small">(${esc(l.m.unit || "")})</span></h3><div class="fig" id="ta${i}_${j}"></div></div>`).join("")}</div></div>`).join("")}</div>`,
+      after: (box) => {
+        const iv = panels.flatMap((pn) => pn.lines.flatMap((l) => l.pts.map((p) => p[1]))).filter((v) => v != null);
+        const range = [Math.min(...iv, 100), Math.max(...iv, 100)];
+        panels.forEach((pn, i) => lineChart(box.querySelector("#ti" + i), pn.lines, { format: "index" }, null, { fit: true, ref: 100, base: pn.base, range }));
+        let drawn = false;
+        box.addEventListener("draw-actual", () => {
+          if (drawn) return; drawn = true;
+          panels.forEach((pn, i) => pn.lines.forEach((l, j) => lineChart(box.querySelector(`#ta${i}_${j}`), [{ label: l.label, color: l.color, pts: l.actual }], l.m, null, { fit: true, small: true })));
+        });
+      },
+    };
   }
 
   // --- two or more topics: places as points
@@ -665,27 +783,33 @@
   }
   function size(el, h) { const W = Math.max(280, el.clientWidth || 600); return { W, H: h || Math.round(Math.min(420, Math.max(260, W * 0.5))) }; }
 
-  function lineChart(el, lines, m, ymaxShared) {
-    const { W, H } = size(el);
-    const mg = { l: 56, r: 110, t: 12, b: 30 };
+  function lineChart(el, lines, m, ymaxShared, o = {}) {
+    const { W, H } = size(el, o.small ? 220 : undefined);
+    const mg = { l: 56, r: o.small ? 20 : 110, t: 12, b: 30 };
+    const isIdx = m.format === "index";
+    const yf = (v, compact) => (isIdx ? `${v >= 100 ? "+" : ""}${(v - 100).toFixed(0)}%` : fmt(v, m.format, compact));
     const xs = [...new Set(lines.flatMap((l) => l.pts.map((p) => p[0])))].sort();
     if (!xs.length) { el.innerHTML = `<p class="muted small">No data.</p>`; return; }
-    const ymax = ymaxShared || Math.max(...lines.flatMap((l) => l.pts.map((p) => p[1] ?? 0)));
-    const yt = niceTicks(0, ymax * 1.05);
-    const y1 = yt[yt.length - 1] || 1;
+    const allv = lines.flatMap((l) => l.pts.map((p) => p[1])).filter((v) => v != null);
+    const ymax = o.range ? o.range[1] : ymaxShared || Math.max(...allv, o.ref ?? -Infinity);
+    let ymin = 0;
+    if (o.fit) { const mn = o.range ? o.range[0] : Math.min(...allv, o.ref ?? Infinity); const span = (ymax - mn) || Math.abs(ymax) || 1; ymin = mn - span * 0.08; if (!isIdx && mn >= 0 && ymin < 0) ymin = 0; }
+    const yt = niceTicks(ymin, ymax + (ymax - ymin) * 0.05);
+    const y0 = Math.min(yt[0], ymin), y1 = yt[yt.length - 1] || 1;
     const sx = (x) => mg.l + (xs.length === 1 ? 0.5 : xs.indexOf(x) / (xs.length - 1)) * (W - mg.l - mg.r);
-    const sy = (v) => H - mg.b - (v / y1) * (H - mg.t - mg.b);
+    const sy = (v) => H - mg.b - ((v - y0) / (y1 - y0)) * (H - mg.t - mg.b);
     const every = Math.ceil(xs.length / Math.max(2, Math.floor((W - mg.l - mg.r) / 56)));
     const ends = lines.map((l) => { const p = l.pts.filter((q) => q[1] != null).pop(); return p ? { l, y: sy(p[1]) } : null; }).filter(Boolean).sort((a, b) => a.y - b.y);
     for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
     el.innerHTML = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">
       <g class="grid">${yt.map((v) => `<line x1="${mg.l}" x2="${W - mg.r}" y1="${sy(v)}" y2="${sy(v)}"/>`).join("")}</g>
-      ${yt.map((v) => `<text x="${mg.l - 8}" y="${sy(v) + 4}" text-anchor="end">${fmt(v, m.format, true)}</text>`).join("")}
-      ${xs.map((x, i) => (i % every === 0 || i === xs.length - 1) ? `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${esc(x)}</text>` : "").join("")}
+      ${yt.filter((v) => v >= y0).map((v) => `<text x="${mg.l - 8}" y="${sy(v) + 4}" text-anchor="end">${yf(v, true)}</text>`).join("")}
+      ${o.ref != null ? `<line class="refline" x1="${mg.l}" x2="${W - mg.r}" y1="${sy(o.ref)}" y2="${sy(o.ref)}"/>` : ""}
+      ${xs.map((x, i) => ((i % every === 0 && (i === xs.length - 1 || sx(xs[xs.length - 1]) - sx(x) > 44)) || i === xs.length - 1) ? `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${esc(x)}</text>` : "").join("")}
       ${lines.map((l) => { const segs = []; let cur = []; l.pts.forEach((p) => { if (p[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(p); }); if (cur.length) segs.push(cur);
         return segs.map((sg) => `<path class="ln c${l.color}" d="${sg.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("")}"/>`).join("")
           + l.pts.filter((p) => p[1] != null).map((p) => `<circle class="pt c${l.color}" cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="4"/>`).join(""); }).join("")}
-      ${ends.map((e) => `<text class="endlbl" x="${W - mg.r + 8}" y="${e.y + 4}">${esc(e.l.label.length > 16 ? e.l.label.slice(0, 15) + "…" : e.l.label)}</text>`).join("")}
+      ${o.small ? "" : ends.map((e) => `<text class="endlbl" x="${W - mg.r + 8}" y="${e.y + 4}">${esc(e.l.label.length > 16 ? e.l.label.slice(0, 15) + "…" : e.l.label)}</text>`).join("")}
       <line class="cross" x1="0" x2="0" y1="${mg.t}" y2="${H - mg.b}" visibility="hidden"/>
       <rect class="hit" x="${mg.l}" y="${mg.t}" width="${W - mg.l - mg.r}" height="${H - mg.t - mg.b}"/>
     </svg>`;
@@ -695,7 +819,9 @@
       const px = (e.clientX - r.left) * (W / r.width);
       const x = xs.reduce((b, v) => (Math.abs(sx(v) - px) < Math.abs(sx(b) - px) ? v : b), xs[0]);
       cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.setAttribute("visibility", "visible");
-      P.showTip(e, `<b>${esc(x)}</b>${lines.map((l) => { const p = l.pts.find((q) => q[0] === x); return `<div class="r"><span><i class="sw c${l.color}"></i>${esc(l.label)}</span><span>${fmt(p?.[1], m.format)}</span></div>`; }).join("")}`);
+      P.showTip(e, `<b>${esc(x)}</b>${lines.map((l) => { const p = l.pts.find((q) => q[0] === x);
+        const val = isIdx ? (p?.[2] != null ? `${fmt(p[2], l.m.format)}${p[1] != null ? ` (${yf(p[1])} vs ${esc(o.base)})` : ""}` : "–") : fmt(p?.[1], m.format);
+        return `<div class="r"><span><i class="sw c${l.color}"></i>${esc(l.label)}</span><span>${val}</span></div>`; }).join("")}`);
     });
     svg.querySelector(".hit").addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); P.hideTip(); });
   }
