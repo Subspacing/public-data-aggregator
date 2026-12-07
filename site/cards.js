@@ -188,8 +188,8 @@
     app.innerHTML = `
       <div class="stack">
         <div class="hero">
-          <h1>What do you want to compare?</h1>
-          <p class="muted">Every dataset, group, place and year is a card. Pick cards and the comparison builds itself.</p>
+          <h1>Compare public data, side by side</h1>
+          <p class="muted">Data Splicer pulls U.S. public data (crime, housing, income, health and more) from government sources and lines it up by place and year, so you can see how things relate. Every dataset, group, place and year is a card. Click a few cards below, such as a topic like <b>Violent crime</b> and a place like <b>Texas</b>, and the comparison appears on its own. Click a picked card to remove it.</p>
           <input type="search" id="q" hidden><button id="addall" hidden></button><div id="interp"></div>
         </div>
         <div class="hand-head"><h2>Your cards</h2><span class="small muted">The comparison updates by itself whenever you add or remove a card. Click a card to remove it.</span></div>
