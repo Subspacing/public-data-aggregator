@@ -426,7 +426,18 @@
     const { metrics, metas } = ctx;
     const [X, Y, Z] = metrics, [xm, ym, zm] = metas;
     // level: counties when every topic has them, else states
-    const level = metas.every((m) => hasLevel(m, "county")) ? "county" : metas.every((m) => hasLevel(m, "state")) ? "state" : null;
+    // counties when every topic has them and enough of them overlap; otherwise states
+    const overlap = (lvl) => {
+      const sets = metrics.map((m, i) => {
+        const g = ctx.groups.find((x) => supportsGroup(metas[i], x)) || null;
+        const ys = metaYears(metas[i], g, lvl);
+        return new Set(Object.keys(vals(m, g, lvl, ys[ys.length - 1]) || {}));
+      });
+      return [...sets[0]].filter((f) => sets.every((st) => st.has(f))).length;
+    };
+    const countyOK = metas.every((m) => hasLevel(m, "county")) && overlap("county") >= 30;
+    const level = countyOK ? "county" : metas.every((m) => hasLevel(m, "state")) ? "state" : null;
+    if (!countyOK && metas.every((m) => hasLevel(m, "county")) && level === "state") ctx.notes.push("Compared by state: not enough counties have all of these values yet.");
     if (!level) return { html: `<div class="card-note">These topics don't share a geography (state or county), so they can't be lined up.</div>` };
     // series: groups supported by at least one topic; scatter keeps at most 3 colors (beyond that, use small multiples)
     let series = ctx.groups.length ? ctx.groups.map((g, i) => ({ group: g, label: g.label, color: GROUP_COLOR[g.g] || (i % 8) + 1 })) : [{ group: null, label: "All people", color: 1 }];
