@@ -31,7 +31,7 @@ tools/build_standalone.py   bundles site + data into dist/data-splicer.html
 .github/workflows/update-data.yml
 ```
 
-The **Update data** workflow runs every 2 hours for crime data until all ~15,000 local agencies are fetched (the FBI API allows about 1,000 requests an hour), then keeps them fresh. Other sources refresh weekly. You can also run it by hand from the Actions tab and pick which sources to run.
+The **Update data** workflow runs every 4 hours for crime data until all ~15,000 local agencies are fetched (the FBI API allows about 1,000 requests an hour), then keeps them fresh. Other sources refresh weekly. You can also run it by hand from the Actions tab and pick which sources to run.
 
 ### Settings
 
@@ -49,10 +49,11 @@ python -m http.server -d site 8000              # open http://localhost:8000
 
 ### Hosting (Cloudflare Pages)
 
-The **Deploy to Cloudflare Pages** workflow publishes `site/` to the Cloudflare Pages project `data-splicer` (https://data-splicer.pages.dev) on every site change and after every data update. It needs two repository secrets:
+Live at **https://data-splicer.pages.dev**. Cloudflare Pages is connected to this repo and redeploys on every push to `main`, including the data commits from the pipeline. Build settings: no framework, no build command, output directory `site`.
 
-- `CLOUDFLARE_API_TOKEN`: an API token with the **Cloudflare Pages: Edit** permission
-- `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
+`functions/api/` holds two small Cloudflare Functions:
+- `datagov`: relays Data.gov catalog searches, which Data.gov doesn't allow straight from other websites
+- `fetch`: relays "Import from a link" downloads from public-data sites (.gov, .us, .edu, .org and a few data hosts) that block cross-site downloads
 
 `dist/data-splicer.html` is also kept as a single-file copy with all the data built in.
 

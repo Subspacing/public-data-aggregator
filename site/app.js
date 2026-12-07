@@ -456,7 +456,9 @@
         portal: x.metadata?.domain, title: x.resource?.name, desc: x.resource?.description, updated: x.resource?.updatedAt,
         link: x.permalink || x.link, csv: x.metadata?.domain ? `https://${x.metadata.domain}/resource/${x.resource.id}.csv?$limit=200000` : null,
       })));
-    const ckan = fetch(`https://catalog.data.gov/api/3/action/package_search?q=${enc}&rows=15`).then((r) => r.json()).then((j) =>
+    const hosted = /^https?:$/.test(location.protocol) && !EMBED;
+    const ckanUrl = hosted ? `/api/datagov?q=${enc}` : `https://catalog.data.gov/api/3/action/package_search?q=${enc}&rows=15`;
+    const ckan = fetch(ckanUrl).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) =>
       (j.result?.results || []).map((x) => {
         const res = (x.resources || []).find((r) => /csv/i.test(r.format || "") || /\.csv(\?|$)/i.test(r.url || ""));
         return { portal: "data.gov · " + (x.organization?.title || ""), title: x.title, desc: x.notes, updated: x.metadata_modified,
@@ -597,7 +599,14 @@
     const fetchUrl = async (u, meta) => {
       msg("Downloading…");
       try {
-        const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+        let r;
+        try { r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status); }
+        catch (direct) {
+          // the source blocks cross-site downloads: relay it through this site's own server (hosted copy only)
+          if (EMBED || !/^https?:$/.test(location.protocol)) throw direct;
+          r = await fetch("/api/fetch?url=" + encodeURIComponent(u));
+          if (!r.ok) { let m = "HTTP " + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+        }
         load(await r.text(), meta || { name: "", sourceLabel: new URL(u).hostname, link: u });
       } catch (err) {
         msg(`Couldn't download that link from this page (${esc(err.message)}). The site may block downloads from other pages. Download the file and use "From a file" instead.`, true);
