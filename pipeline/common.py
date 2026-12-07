@@ -131,3 +131,25 @@ def county_lookup() -> dict:
     for fips, c in counties.items():
         out.setdefault(fips[:2], {})[norm_county(c["name"])] = fips
     return out
+
+
+# Group (breakdown) dimensions shared by every source, so cards line up across datasets.
+# Race follows Census "race alone" and FBI race categories; Hispanic/Latino is an ethnicity that
+# overlaps every race, so it's its own dimension.
+GROUP_DIMS = {
+    "race": ("Race", {"white": "White", "black": "Black", "aian": "American Indian / Alaska Native",
+                      "asian": "Asian", "nhpi": "Native Hawaiian / Pacific Islander"}),
+    "ethnicity": ("Ethnicity", {"hispanic": "Hispanic / Latino"}),
+    "sex": ("Sex", {"male": "Male", "female": "Female"}),
+}
+
+
+def groups_block(values: dict) -> dict:
+    """values = {dim: {group: {level: {year: {fips: v}}}}} -> metric 'groups' block with labels."""
+    out = {}
+    for dim, gs in values.items():
+        label, names = GROUP_DIMS[dim]
+        vals = {g: {"label": names[g], "levels": lv} for g, lv in gs.items() if any(lv.values())}
+        if vals:
+            out[dim] = {"label": label, "values": vals}
+    return out

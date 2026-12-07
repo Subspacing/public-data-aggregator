@@ -33,6 +33,10 @@ def build_index(status: dict):
             "id": m["id"], "name": m["name"], "short": m.get("short", m["name"]), "unit": m.get("unit", ""),
             "format": m.get("format", "number"), "source": m.get("source"), "description": m.get("description", ""),
             "levels": {l: sorted(ys.keys()) for l, ys in m["levels"].items()},
+            "groups": {dim: {"label": d["label"], "values": {g: {"label": v["label"], "levels": {l: sorted(ys.keys()) for l, ys in v["levels"].items()}}
+                                                                for g, v in d["values"].items()}}
+                       for dim, d in (m.get("groups") or {}).items()},
+            "tags": m.get("tags", []), "per_group_note": m.get("per_group_note", ""),
             "updated": m.get("updated"),
         })
     prev = read_json(SITE_DATA / "status.json", {})

@@ -12,7 +12,7 @@ import io
 import json
 import os
 
-from common import GEO_DIR, STATE_BY_FIPS, http_get, log, rnd, write_json, write_metric
+from common import GEO_DIR, STATE_BY_FIPS, groups_block, http_get, log, rnd, write_json, write_metric
 
 VARS = {
     "B01003_001E": "pop",
@@ -23,6 +23,16 @@ VARS = {
 }
 
 
+# breakdowns: population (for per-capita rates), median income and poverty, by race / ethnicity / sex
+RACE_SUFFIX = {"white": "A", "black": "B", "aian": "C", "asian": "D", "nhpi": "E", "hispanic": "I"}
+POP_VARS = {"white": "B02001_002E", "black": "B02001_003E", "aian": "B02001_004E", "asian": "B02001_005E",
+            "nhpi": "B02001_006E", "hispanic": "B03003_003E", "male": "B01001_002E", "female": "B01001_026E"}
+GROUP_VARS = (list(POP_VARS.values()) + [f"B19013{x}_001E" for x in RACE_SUFFIX.values()]
+              + [f"B17001{x}_{n}E" for x in RACE_SUFFIX.values() for n in ("001", "002")])
+DIM_OF = {"white": "race", "black": "race", "aian": "race", "asian": "race", "nhpi": "race",
+          "hispanic": "ethnicity", "male": "sex", "female": "sex"}
+
+
 def _num(v):
     try:
         x = float(v)
@@ -31,11 +41,11 @@ def _num(v):
     return None if x < 0 else x  # ACS uses large negative sentinels for missing
 
 
-def fetch(year: int, geo: str):
+def fetch(year: int, geo: str, variables=None):
     key = os.environ.get("CENSUS_API_KEY")
     if not key:
         raise RuntimeError("no CENSUS_API_KEY (the Census data API now requires one)")
-    url = f"https://api.census.gov/data/{year}/acs/acs5?get=NAME,{','.join(VARS)}&for={geo}&key={key}"
+    url = f"https://api.census.gov/data/{year}/acs/acs5?get=NAME,{','.join(variables or VARS)}&for={geo}&key={key}"
     body = http_get(url, timeout=120).decode("utf-8", "replace")
     try:
         rows = json.loads(body)
@@ -105,6 +115,31 @@ def run():
     counties, states = {}, {}
     m = {k: {"county": {}, "state": {}} for k in ("pop", "income", "home_value", "pov")}
 
+    # breakdowns
+    gp, gi, gv = {}, {}, {}  # {dim: {group: {level: {year: {fips: v}}}}}
+    for lvl, geo in (("county", "county:*&in=state:*"), ("state", "state:*")):
+        try:
+            rows = fetch(year, geo, GROUP_VARS)
+        except Exception as e:
+            log(f"  breakdowns unavailable at {lvl} level ({e})")
+            continue
+        for r in rows:
+            sf = r["state"]
+            if sf not in STATE_BY_FIPS:
+                continue
+            fips = sf + r["county"] if lvl == "county" else sf
+            for g, var in POP_VARS.items():
+                v = _num(r.get(var))
+                if v is not None:
+                    gp.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = v
+            for g, x in RACE_SUFFIX.items():
+                v = _num(r.get(f"B19013{x}_001E"))
+                if v is not None:
+                    gi.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = v
+                n, d = _num(r.get(f"B17001{x}_002E")), _num(r.get(f"B17001{x}_001E"))
+                if n is not None and d and d >= 50:  # skip tiny groups: the percentage would be noise
+                    gv.setdefault(DIM_OF[g], {}).setdefault(g, {}).setdefault(lvl, {}).setdefault(year, {})[fips] = rnd(100 * n / d, 2)
+
     for lvl, rows in (("county", county_rows), ("state", state_rows)):
         for r in rows:
             sf = r["state"]
@@ -134,11 +169,13 @@ def run():
         **common, "id": "population", "name": "Population", "short": "Population", "unit": "people",
         "format": "number", "description": "Total population (ACS table B01003).",
         "levels": {l: {year: clean(v)} for l, v in m["pop"].items()},
+        "groups": groups_block(gp),
     })
     write_metric({
         **common, "id": "median_household_income", "name": "Median household income", "short": "Median income",
         "unit": "USD", "format": "currency", "description": "Median household income in the past 12 months (ACS B19013).",
         "levels": {l: {year: clean(v)} for l, v in m["income"].items()},
+        "groups": groups_block(gi),
     })
     write_metric({
         **common, "id": "median_home_value_acs", "name": "Median home value (owner-reported, Census)",
@@ -150,6 +187,7 @@ def run():
         **common, "id": "poverty_rate", "name": "Poverty rate", "short": "Poverty rate", "unit": "%",
         "format": "percent", "description": "Share of people below the federal poverty line (ACS B17001).",
         "levels": {l: {year: clean(v)} for l, v in m["pov"].items()},
+        "groups": groups_block(gv),
     })
     return year
 
