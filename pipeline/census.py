@@ -6,9 +6,13 @@ No API key needed at this volume. Writes:
 """
 from __future__ import annotations
 
+import csv
 import datetime as dt
+import io
+import json
+import os
 
-from common import GEO_DIR, STATE_BY_FIPS, http_json, log, rnd, write_json, write_metric
+from common import GEO_DIR, STATE_BY_FIPS, http_get, log, rnd, write_json, write_metric
 
 VARS = {
     "B01003_001E": "pop",
@@ -28,14 +32,61 @@ def _num(v):
 
 
 def fetch(year: int, geo: str):
-    url = f"https://api.census.gov/data/{year}/acs/acs5?get=NAME,{','.join(VARS)}&for={geo}"
-    rows = http_json(url, timeout=120)
+    key = os.environ.get("CENSUS_API_KEY")
+    if not key:
+        raise RuntimeError("no CENSUS_API_KEY (the Census data API now requires one)")
+    url = f"https://api.census.gov/data/{year}/acs/acs5?get=NAME,{','.join(VARS)}&for={geo}&key={key}"
+    body = http_get(url, timeout=120).decode("utf-8", "replace")
+    try:
+        rows = json.loads(body)
+    except json.JSONDecodeError:
+        raise RuntimeError(f"Census API did not return data: {body[:120]!r}")
     head = rows[0]
     return [dict(zip(head, r)) for r in rows[1:]]
 
 
+def popest_fallback():
+    """No key needed: county and state population from the Census population estimates file."""
+    this_year = dt.date.today().year
+    for v in range(this_year - 1, this_year - 4, -1):
+        url = (f"https://www2.census.gov/programs-surveys/popest/datasets/2020-{v}/counties/totals/"
+               f"co-est{v}-alldata.csv")
+        try:
+            text = http_get(url, timeout=180).decode("latin-1")
+            break
+        except Exception as e:
+            log(f"  popest vintage {v} not available ({e})")
+    else:
+        raise RuntimeError("No population estimates file reachable")
+    log(f"  using Census population estimates, vintage {v}")
+    counties, states, pop = {}, {}, {"county": {}, "state": {}}
+    for r in csv.DictReader(io.StringIO(text)):
+        sf = r["STATE"].zfill(2)
+        if sf not in STATE_BY_FIPS:
+            continue
+        p = float(r.get(f"POPESTIMATE{v}") or 0) or None
+        if r["SUMLEV"] == "050":
+            f = sf + r["COUNTY"].zfill(3)
+            counties[f] = {"name": r["CTYNAME"], "state": STATE_BY_FIPS[sf][0], "pop": p}
+            pop["county"][f] = p
+        elif r["SUMLEV"] == "040":
+            states[sf] = {"name": r["STNAME"], "abbr": STATE_BY_FIPS[sf][0], "pop": p}
+            pop["state"][sf] = p
+    write_json(GEO_DIR / "counties.json", counties)
+    write_json(GEO_DIR / "states.json", states)
+    write_metric({
+        "id": "population", "name": "Population", "short": "Population", "unit": "people", "format": "number",
+        "source": "census-acs", "description": "Resident population, July 1 estimate (Census Population Estimates Program).",
+        "notes": [f"Vintage {v} estimates."], "levels": {l: {v: d} for l, d in pop.items()},
+    })
+
+
 def run():
     log("[census] ACS 5-year")
+    if not os.environ.get("CENSUS_API_KEY"):
+        log("  CENSUS_API_KEY not set: loading population only (income, poverty and home value need the key)")
+        popest_fallback()
+        return
     this_year = dt.date.today().year
     year = None
     for y in range(this_year - 1, this_year - 5, -1):
@@ -47,7 +98,8 @@ def run():
         except Exception as e:  # vintage not published yet
             log(f"  ACS {y} not available ({e}); trying earlier")
     if year is None:
-        raise RuntimeError("No ACS vintage reachable")
+        popest_fallback()
+        raise RuntimeError("ACS unreachable; loaded population estimates only")
     log(f"  using ACS {year} 5-year ({year - 4}-{year})")
 
     counties, states = {}, {}

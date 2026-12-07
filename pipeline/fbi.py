@@ -99,6 +99,9 @@ def _yearly(resp: dict, prefer: str | None) -> dict:
             popser = s
             if group == "participated_population":
                 break
+    rates = ((resp.get("offenses") or {}).get("rates") or {}).get(pick) or {}
+    part = (pops.get("participated_population") or {}).get(base) or {}
+    full = (pops.get("population") or {}).get(base) or {}
     out: dict = {}
     for mmyyyy, v in series.items():
         if v is None:
@@ -110,6 +113,14 @@ def _yearly(resp: dict, prefer: str | None) -> dict:
         p = popser.get(mmyyyy)
         if p:
             o["pop"] = p
+        if rates.get(mmyyyy) is not None:
+            o["rate"] = round(o.get("rate", 0) + rates[mmyyyy], 3)
+        if part.get(mmyyyy) and full.get(mmyyyy):
+            o.setdefault("_cov", []).append(part[mmyyyy] / full[mmyyyy])
+    for o in out.values():
+        cov = o.pop("_cov", None)
+        if cov:
+            o["cov"] = round(sum(cov) / len(cov), 3)
     return {str(y): o for y, o in out.items()}
 
 
@@ -195,7 +206,11 @@ def build_metrics():
         abbr, off = k.split(":")
         sf = FIPS_BY_ABBR.get(abbr)
         for y, o in (e.get("years") or {}).items():
-            if o["months"] == 12 and o.get("pop"):
+            if o["months"] != 12 or o.get("cov", 1) < 0.8:
+                continue  # partial year, or too few agencies reporting (e.g. 2021 in many states)
+            if o.get("rate") is not None:
+                levels[off]["state"][int(y)][sf] = rnd(o["rate"], 1)
+            elif o.get("pop"):
                 levels[off]["state"][int(y)][sf] = rnd(o["n"] / o["pop"] * 1e5, 1)
     progress["states_done"] = len({k.split(':')[0] for k in states_cache})
 

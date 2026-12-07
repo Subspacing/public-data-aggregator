@@ -36,6 +36,7 @@ The **Update data** workflow runs every 2 hours for crime data until all ~15,000
 ### Settings
 
 - `FBI_API_KEY` (repository secret): free key from https://api.data.gov/signup/. Without it the pipeline falls back to `DEMO_KEY`, which is limited to about 50 requests a day.
+- `CENSUS_API_KEY` (repository secret): free key from https://api.census.gov/data/key_signup.html. Needed for income, poverty and Census home values. Without it, only population is loaded (from the Census population estimates file).
 - `FBI_PRIORITY_STATES` (repository variable, optional): states to fetch first, e.g. `CA,WA,TX`.
 
 ### Run locally
