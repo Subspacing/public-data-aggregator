@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T05:09:11+00:00",
+  "generated": "2026-12-07T05:12:10+00:00",
   "metrics": [
     {
       "description": "Average adjusted gross income reported on individual tax returns.",
@@ -784,7 +784,7 @@
         "connectivity"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Share of adults 25 and older with at least a bachelor's degree.",
@@ -812,7 +812,7 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Average one-way travel time to work, for workers who don't work from home.",
@@ -840,7 +840,7 @@
         "driving"
       ],
       "unit": "minutes one way",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Motor vehicle crash deaths per 100,000 residents.",
@@ -1378,7 +1378,7 @@
         "disabled"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Number of separate federal disaster or emergency declarations covering the area in the year.",
@@ -1640,7 +1640,7 @@
         "abroad"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Gross domestic product: the value of everything produced in the area in a year.",
@@ -3176,7 +3176,7 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Deaths by homicide per 100,000 residents.",
@@ -3286,7 +3286,7 @@
         "aging"
       ],
       "unit": "years",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
@@ -3680,6 +3680,9 @@
       "groups": {},
       "id": "non_english_share",
       "levels": {
+        "county": [
+          "2024"
+        ],
         "state": [
           "2024"
         ]
@@ -3696,7 +3699,7 @@
         "speak"
       ],
       "unit": "% of residents 5+",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Adults with obesity, age-adjusted percent of adults.",
@@ -4666,6 +4669,9 @@
               "levels": {
                 "county": [
                   "2020"
+                ],
+                "state": [
+                  "2020"
                 ]
               }
             },
@@ -4673,6 +4679,9 @@
               "label": "Catholic",
               "levels": {
                 "county": [
+                  "2020"
+                ],
+                "state": [
                   "2020"
                 ]
               }
@@ -4682,6 +4691,9 @@
               "levels": {
                 "county": [
                   "2020"
+                ],
+                "state": [
+                  "2020"
                 ]
               }
             },
@@ -4689,6 +4701,9 @@
               "label": "Jewish",
               "levels": {
                 "county": [
+                  "2020"
+                ],
+                "state": [
                   "2020"
                 ]
               }
@@ -4698,6 +4713,9 @@
               "levels": {
                 "county": [
                   "2020"
+                ],
+                "state": [
+                  "2020"
                 ]
               }
             },
@@ -4705,6 +4723,9 @@
               "label": "Mainline Protestant",
               "levels": {
                 "county": [
+                  "2020"
+                ],
+                "state": [
                   "2020"
                 ]
               }
@@ -4714,6 +4735,9 @@
               "levels": {
                 "county": [
                   "2020"
+                ],
+                "state": [
+                  "2020"
                 ]
               }
             },
@@ -4722,6 +4746,9 @@
               "levels": {
                 "county": [
                   "2020"
+                ],
+                "state": [
+                  "2020"
                 ]
               }
             },
@@ -4729,6 +4756,9 @@
               "label": "Other religions",
               "levels": {
                 "county": [
+                  "2020"
+                ],
+                "state": [
                   "2020"
                 ]
               }
@@ -4755,7 +4785,7 @@
         "muslim"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:09:09+00:00"
+      "updated": "2026-12-07T05:12:08+00:00"
     },
     {
       "description": "Share of residents who are adherents of a congregation (any faith).",
@@ -4764,6 +4794,9 @@
       "id": "religious_adherence_share",
       "levels": {
         "county": [
+          "2020"
+        ],
+        "state": [
           "2020"
         ]
       },
@@ -4781,7 +4814,7 @@
         "worship"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:09:09+00:00"
+      "updated": "2026-12-07T05:12:08+00:00"
     },
     {
       "description": "Share of occupied homes that are rented rather than owned.",
@@ -4808,7 +4841,7 @@
         "rent"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Share of all households that are a same-sex married or unmarried couple.",
@@ -4835,7 +4868,7 @@
         "partners"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Adults sleeping less than 7 hours, age-adjusted percent of adults.",
@@ -4940,7 +4973,7 @@
         "coverage"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Share of civilian adults (18+) who are military veterans.",
@@ -4968,7 +5001,7 @@
         "members"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Share of presidential votes for the Democratic candidate.",
@@ -5006,7 +5039,7 @@
         "politics"
       ],
       "unit": "% of votes",
-      "updated": "2026-12-07T05:09:09+00:00"
+      "updated": "2026-12-07T05:12:09+00:00"
     },
     {
       "description": "Share of presidential votes for the Republican candidate.",
@@ -5044,7 +5077,7 @@
         "politics"
       ],
       "unit": "% of votes",
-      "updated": "2026-12-07T05:09:09+00:00"
+      "updated": "2026-12-07T05:12:09+00:00"
     },
     {
       "description": "Share of workers 16 and older who usually work from home.",
@@ -5072,7 +5105,7 @@
         "telework"
       ],
       "unit": "% of workers",
-      "updated": "2026-12-07T05:09:03+00:00"
+      "updated": "2026-12-07T05:12:02+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
