@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T05:06:06+00:00",
+  "generated": "2026-12-07T05:09:10+00:00",
   "metrics": [
     {
       "description": "Average adjusted gross income reported on individual tax returns.",
@@ -765,7 +765,14 @@
       "format": "percent",
       "groups": {},
       "id": "broadband_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Households with broadband internet",
       "per_group_note": "",
       "short": "Broadband internet",
@@ -777,14 +784,21 @@
         "connectivity"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Share of adults 25 and older with at least a bachelor's degree.",
       "format": "percent",
       "groups": {},
       "id": "college_degree_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Adults with a bachelor's degree or higher",
       "per_group_note": "",
       "short": "College degree",
@@ -798,14 +812,21 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Average one-way travel time to work, for workers who don't work from home.",
       "format": "number",
       "groups": {},
       "id": "commute_minutes",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Average commute time",
       "per_group_note": "",
       "short": "Commute time",
@@ -819,7 +840,7 @@
         "driving"
       ],
       "unit": "minutes one way",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Motor vehicle crash deaths per 100,000 residents.",
@@ -1357,7 +1378,7 @@
         "disabled"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Number of separate federal disaster or emergency declarations covering the area in the year.",
@@ -1598,7 +1619,14 @@
       "format": "percent",
       "groups": {},
       "id": "foreign_born_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Born outside the U.S.",
       "per_group_note": "",
       "short": "Born abroad",
@@ -1612,7 +1640,7 @@
         "abroad"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Gross domestic product: the value of everything produced in the area in a year.",
@@ -3126,7 +3154,14 @@
       "format": "percent",
       "groups": {},
       "id": "high_school_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Adults with a high school diploma or more",
       "per_group_note": "",
       "short": "High school diploma",
@@ -3141,7 +3176,7 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Deaths by homicide per 100,000 residents.",
@@ -3230,7 +3265,14 @@
       "format": "number",
       "groups": {},
       "id": "median_age",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Median age",
       "per_group_note": "",
       "short": "Median age",
@@ -3244,7 +3286,7 @@
         "aging"
       ],
       "unit": "years",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
@@ -3637,7 +3679,11 @@
       "format": "percent",
       "groups": {},
       "id": "non_english_share",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Speak a language other than English at home",
       "per_group_note": "",
       "short": "Non-English at home",
@@ -3650,7 +3696,7 @@
         "speak"
       ],
       "unit": "% of residents 5+",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Adults with obesity, age-adjusted percent of adults.",
@@ -4709,7 +4755,7 @@
         "muslim"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:06:04+00:00"
+      "updated": "2026-12-07T05:09:09+00:00"
     },
     {
       "description": "Share of residents who are adherents of a congregation (any faith).",
@@ -4735,14 +4781,21 @@
         "worship"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:06:04+00:00"
+      "updated": "2026-12-07T05:09:09+00:00"
     },
     {
       "description": "Share of occupied homes that are rented rather than owned.",
       "format": "percent",
       "groups": {},
       "id": "renter_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Households that rent",
       "per_group_note": "",
       "short": "Renters",
@@ -4755,14 +4808,18 @@
         "rent"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Share of all households that are a same-sex married or unmarried couple.",
       "format": "percent",
       "groups": {},
       "id": "same_sex_couples_share",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Same-sex couple households",
       "per_group_note": "",
       "short": "Same-sex couples",
@@ -4778,7 +4835,7 @@
         "partners"
       ],
       "unit": "% of households",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Adults sleeping less than 7 hours, age-adjusted percent of adults.",
@@ -4883,14 +4940,21 @@
         "coverage"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Share of civilian adults (18+) who are military veterans.",
       "format": "percent",
       "groups": {},
       "id": "veterans_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Veterans",
       "per_group_note": "",
       "short": "Veterans",
@@ -4904,14 +4968,97 @@
         "members"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
+    },
+    {
+      "description": "Share of presidential votes for the Democratic candidate.",
+      "format": "percent",
+      "groups": {},
+      "id": "vote_share_democratic",
+      "levels": {
+        "county": [
+          "2008",
+          "2012",
+          "2016",
+          "2020",
+          "2024"
+        ],
+        "state": [
+          "2008",
+          "2012",
+          "2016",
+          "2020",
+          "2024"
+        ]
+      },
+      "name": "Vote for the Democratic presidential candidate",
+      "per_group_note": "",
+      "short": "Democratic vote",
+      "source": "county-returns",
+      "tags": [
+        "election",
+        "elections",
+        "vote",
+        "voting",
+        "democratic",
+        "democrat",
+        "president",
+        "politics"
+      ],
+      "unit": "% of votes",
+      "updated": "2026-12-07T05:09:09+00:00"
+    },
+    {
+      "description": "Share of presidential votes for the Republican candidate.",
+      "format": "percent",
+      "groups": {},
+      "id": "vote_share_republican",
+      "levels": {
+        "county": [
+          "2008",
+          "2012",
+          "2016",
+          "2020",
+          "2024"
+        ],
+        "state": [
+          "2008",
+          "2012",
+          "2016",
+          "2020",
+          "2024"
+        ]
+      },
+      "name": "Vote for the Republican presidential candidate",
+      "per_group_note": "",
+      "short": "Republican vote",
+      "source": "county-returns",
+      "tags": [
+        "election",
+        "elections",
+        "vote",
+        "voting",
+        "republican",
+        "gop",
+        "president",
+        "politics"
+      ],
+      "unit": "% of votes",
+      "updated": "2026-12-07T05:09:09+00:00"
     },
     {
       "description": "Share of workers 16 and older who usually work from home.",
       "format": "percent",
       "groups": {},
       "id": "work_from_home_share",
-      "levels": {},
+      "levels": {
+        "county": [
+          "2024"
+        ],
+        "state": [
+          "2024"
+        ]
+      },
       "name": "Work from home",
       "per_group_note": "",
       "short": "Work from home",
@@ -4925,7 +5072,7 @@
         "telework"
       ],
       "unit": "% of workers",
-      "updated": "2026-12-07T05:05:16+00:00"
+      "updated": "2026-12-07T05:09:03+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
