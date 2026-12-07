@@ -29,6 +29,15 @@ from common import (CACHE, FIPS_BY_ABBR, GEO_DIR, STATES, county_lookup, http_js
 
 BASE = "https://api.usa.gov/crime/fbi/cde"
 OFFENSES = {"V": "violent", "P": "property"}
+# specific crimes: state level only (by county they'd multiply the agency fetching by five)
+STATE_OFFENSES = {"HOM": ("murder", "Murder", "Murder and non-negligent manslaughter", "murder homicide killing killings"),
+                  "RPE": ("rape", "Rape", "Rape", "rape sexual assault sex crime"),
+                  "ROB": ("robbery", "Robbery", "Robbery (taking property by force or threat)", "robbery robberies mugging holdup"),
+                  "ASS": ("assault", "Aggravated assault", "Aggravated assault (an attack causing serious injury or using a weapon)", "assault aggravated attack"),
+                  "BUR": ("burglary", "Burglary", "Burglary (breaking into a building to commit a crime)", "burglary break-in break in"),
+                  "LAR": ("theft", "Theft", "Larceny-theft (theft without force, like shoplifting or stealing from cars)", "theft larceny stealing shoplifting"),
+                  "MVT": ("car_theft", "Car theft", "Motor vehicle theft", "car theft auto theft vehicle stolen cars"),
+                  "ARS": ("arson", "Arson", "Arson", "arson fire")}
 FIRST_YEAR = 2019
 LAST_YEAR = dt.date.today().year - 1
 MIN_COVERAGE = 0.85
@@ -158,7 +167,8 @@ def _stale(entry, days):
 
 def run():
     key = os.environ.get("FBI_API_KEY") or "DEMO_KEY"
-    default_budget = 900 if key != "DEMO_KEY" else 40
+    # ~970 requests/hour (under the 1,000/hour limit) for up to ~2.8 hours per run
+    default_budget = 2700 if key != "DEMO_KEY" else 40
     budget = Budget(int(os.environ.get("FBI_MAX_REQUESTS") or default_budget))
     api = Api(key, budget)
     log(f"[fbi] key={'DEMO_KEY' if key == 'DEMO_KEY' else 'set'} budget={budget.left}")
@@ -171,7 +181,7 @@ def run():
     try:
         # 1) state totals (cheap, gives nationwide state-level comparisons fast)
         for abbr in order:
-            for off in OFFENSES:
+            for off in list(OFFENSES) + list(STATE_OFFENSES):
                 k = f"{abbr}:{off}"
                 if _stale(states_cache.get(k), 30):
                     resp = api.get(f"/summarized/state/{abbr}/{off}", span)
@@ -229,13 +239,15 @@ def build_metrics():
     fbi_groups.build(FBI_DIR / "groups.json", LAST_YEAR)
     counties = read_json(GEO_DIR / "counties.json", {})
     lookup = county_lookup()
-    levels = {off: {"county": defaultdict(dict), "state": defaultdict(dict)} for off in OFFENSES}
+    levels = {off: {"county": defaultdict(dict), "state": defaultdict(dict)} for off in list(OFFENSES) + list(STATE_OFFENSES)}
     progress = {"states_done": 0, "agencies_total": 0, "agencies_done": 0, "unmatched_counties": 0}
 
     states_cache = read_json(FBI_DIR / "states.json", {})
     for k, e in states_cache.items():
         abbr, off = k.split(":")
         sf = FIPS_BY_ABBR.get(abbr)
+        if off not in levels:
+            continue
         for y, o in (e.get("years") or {}).items():
             if o["months"] != 12 or o.get("cov", 1) < 0.8:
                 continue  # partial year, or too few agencies reporting (e.g. 2021 in many states)
@@ -293,6 +305,14 @@ def build_metrics():
         f"Coverage so far: {progress['agencies_done']:,} of {progress['agencies_total']:,} local agencies "
         f"fetched ({pct:.0f}%); state totals for {progress['states_done']} states.",
     ]
+    for off, (slug, short, desc, words) in STATE_OFFENSES.items():
+        write_metric({
+            "id": f"crime_{slug}_rate", "name": f"{short} rate (FBI)", "short": short, "unit": "per 100k residents",
+            "format": "rate", "source": "fbi-cde", "tags": ["crime"] + words.split() + ["violent" if off in ("HOM", "RPE", "ROB", "ASS") else "property"],
+            "description": f"{desc}: offenses known to police per 100,000 residents, by calendar year.",
+            "notes": [n for n in notes if not n.startswith("County rates") and not n.startswith("Coverage so far")] + ["State level only for now."],
+            "levels": {"state": dict(levels[off]["state"])},
+        })
     for off, label in OFFENSES.items():
         write_metric({
             "id": f"crime_{label}_rate", "name": f"{label.capitalize()} crime rate (FBI)",

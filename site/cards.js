@@ -24,10 +24,15 @@
   // ---------- card catalog ----------
   function buildCards() {
     const cards = [];
+    const crimeSubject = (id) =>
+      /gun|knife/.test(id) ? "Crime: weapons"
+      : /arrests|offenders|victims/.test(id) ? "Crime: people involved"
+      : /crime_(violent|property)_rate/.test(id) ? "Crime: overall" : "Crime: by type";
     for (const m of P.metricList()) {
+      if (!Object.keys(m.levels || {}).length) continue;   // no data yet
       cards.push({
         id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id,
-        subject: m.imported ? "Your imports" : SUBJECT[m.source] || "Other",
+        subject: m.imported ? "Your imports" : m.source === "fbi-cde" ? crimeSubject(m.id) : SUBJECT[m.source] || "Other",
         terms: [m.short, m.name, (m.tags || []).join(" "), m.description, SUBJECT[m.source]].join(" ").toLowerCase(),
       });
     }
@@ -246,6 +251,7 @@
     const ex = [
       ["Offenders by race in Texas", "t.crime_offenders_rate,g.race.white,g.race.black,p.48"],
       ["Arrests by sex, California vs Texas", "t.crime_arrests_rate,g.sex.male,g.sex.female,p.06,p.48"],
+      ["Gun crime: Texas vs California", "t.crime_gun_rate,p.48,p.06"],
       ["Violent crime vs home values", "t.zhvi,t.crime_violent_rate"],
       ["Food deserts, poverty and income", "t.food_desert_pop_share,t.poverty_rate,t.median_household_income"],
       ["Income by race in Georgia counties", "t.median_household_income,g.race.white,g.race.black,p.13"],

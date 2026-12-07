@@ -22,6 +22,19 @@ RACE = {"White": "white", "Black or African American": "black", "American Indian
 ETH = {"Hispanic or Latino": "hispanic"}
 SEX = {"Male": "male", "Female": "female"}
 MIN_COVERAGE = 0.6
+FIREARMS = {"Handgun", "Firearm", "Rifle", "Shotgun", "Other Firearm", "Handgun (Automatic)", "Firearm (Automatic)",
+            "Rifle (Automatic)", "Shotgun (Automatic)", "Other Firearm (Automatic)"}
+KNIVES = {"Knife/Cutting Instrument"}
+# id, name, short, offense codes, weapon set, search words
+WEAPON_METRICS = [
+    ("crime_gun_rate", "Violent crimes involving a gun (FBI)", "Gun crime", ["09A", "11A", "11B", "11C", "120", "13A"], FIREARMS,
+     "gun guns firearm firearms shooting shootings handgun rifle weapon violent"),
+    ("crime_gun_murder_rate", "Murders with a gun (FBI)", "Gun murders", ["09A"], FIREARMS, "gun guns firearm murder homicide killing shooting"),
+    ("crime_gun_robbery_rate", "Robberies with a gun (FBI)", "Gun robberies", ["120"], FIREARMS, "gun guns firearm robbery armed robbery holdup"),
+    ("crime_gun_assault_rate", "Aggravated assaults with a gun (FBI)", "Gun assaults", ["13A"], FIREARMS, "gun guns firearm assault shooting"),
+    ("crime_knife_rate", "Violent crimes involving a knife (FBI)", "Knife crime", ["09A", "11A", "11B", "11C", "120", "13A"], KNIVES,
+     "knife knives stabbing cutting weapon violent"),
+]
 MIN_GROUP_POP = 50000  # smaller groups give rates that swing wildly on a handful of records
 
 
@@ -61,10 +74,25 @@ def fetch(api, cache_path, stale, order, last_year):
             for y in range(NIBRS_FIRST, last_year + 1):
                 for off in VIOLENT:
                     k = f"nibrs:{abbr}:{y}:{off}"
-                    if stale(c.get(k), 180):
+                    if stale(c.get(k), 180) or "weapons" not in c[k]:
                         r = api.get(f"/nibrs/state/{abbr}/{off}", {"type": "totals", "from": f"01-{y}", "to": f"12-{y}"})
                         if r is not None:
-                            c[k] = {"fetched": now_iso(), "offender": r.get("offender") or {}, "victim": r.get("victim") or {}}
+                            c[k] = {"fetched": now_iso(), "offender": r.get("offender") or {}, "victim": r.get("victim") or {},
+                                    "weapons": (r.get("offense") or {}).get("weapons") or {}}
+            # offense counts per year (for "share involving a gun")
+            for off in VIOLENT:
+                k = f"nibrs_counts:{abbr}:{off}"
+                if stale(c.get(k), 30):
+                    r = api.get(f"/nibrs/state/{abbr}/{off}", {"type": "counts", "from": f"01-{NIBRS_FIRST}", "to": f"12-{last_year}"})
+                    if r is not None:
+                        series = next((v for kk, v in ((r.get("offenses") or {}).get("actuals") or {}).items()
+                                       if kk.endswith("Offenses") and not kk.startswith("United States")), {}) or {}
+                        yearly = defaultdict(lambda: [0, 0])
+                        for mm, v in series.items():
+                            if v is not None:
+                                yearly[mm[-4:]][0] += v
+                                yearly[mm[-4:]][1] += 1
+                        c[k] = {"fetched": now_iso(), "years": {y: n for y, (n, months) in yearly.items() if months == 12}}
             write_json(cache_path, c)
     finally:
         write_json(cache_path, c)
@@ -142,6 +170,42 @@ def build(cache_path, last_year):
                         gp = (gpop.get(g) or {}).get(sf)
                         if gp and gp >= MIN_GROUP_POP and label in sums[dim]:
                             put(g_store, dim, g, y, sf, rnd(sums[dim][label] / (gp * cov) * 1e5, 1))
+
+    # weapons (no breakdown by group: the FBI doesn't cross weapons with offender race)
+    weap = {w[0]: defaultdict(dict) for w in WEAPON_METRICS}
+    gun_share = defaultdict(dict)
+    for _, abbr, _ in STATES:
+        sf = FIPS_BY_ABBR[abbr]
+        P = tot_pop.get(sf)
+        cov_n = (c.get(f"cov_nibrs:{abbr}") or {}).get("years", {})
+        for y in range(NIBRS_FIRST, last_year + 1):
+            cov = cov_n.get(str(y))
+            if not P or not cov or cov < MIN_COVERAGE:
+                continue
+            for mid, _, _, offs, wset, _ in WEAPON_METRICS:
+                ents = [c.get(f"nibrs:{abbr}:{y}:{o}") for o in offs]
+                if any(e is None or "weapons" not in e for e in ents):
+                    continue
+                n = sum((e["weapons"].get(w) or 0) for e in ents for w in wset)
+                weap[mid][y][sf] = rnd(n / (P * cov) * 1e5, 1)
+            # share of violent offenses involving a gun
+            ents = [c.get(f"nibrs:{abbr}:{y}:{o}") for o in VIOLENT]
+            offs_n = [((c.get(f"nibrs_counts:{abbr}:{o}") or {}).get("years") or {}).get(str(y)) for o in VIOLENT]
+            if all(e and "weapons" in e for e in ents) and all(v is not None for v in offs_n) and sum(offs_n):
+                guns = sum((e["weapons"].get(w) or 0) for e in ents for w in FIREARMS)
+                gun_share[y][sf] = rnd(min(100.0, 100 * guns / sum(offs_n)), 1)
+    wnotes = ["From incident-based (NIBRS) reports, 2021 onward; states where reporting agencies cover less than 60% of residents are left out.",
+              "Police can record up to three weapons per offense, so an offense with, say, a handgun and a rifle counts twice.",
+              "'Gun' includes handguns, rifles, shotguns and firearms of unknown type. Not broken down by race or sex: the FBI doesn't publish weapons crossed with offender details."]
+    for mid, name, short, offs, wset, words in WEAPON_METRICS:
+        write_metric({"id": mid, "name": name, "short": short, "unit": "per 100k residents", "format": "rate", "source": "fbi-cde",
+                      "tags": ["crime"] + words.split(), "description": f"{name.replace(' (FBI)', '')} per 100,000 residents, by calendar year.",
+                      "notes": wnotes, "levels": {"state": dict(weap[mid])}})
+    write_metric({"id": "crime_gun_share", "name": "Share of violent crimes involving a gun (FBI)", "short": "Gun share of violent crime",
+                  "unit": "%", "format": "percent", "source": "fbi-cde",
+                  "tags": ["crime", "gun", "guns", "firearm", "share", "percent", "violent", "shooting"],
+                  "description": "Of murders, rapes, robberies and aggravated assaults reported to police, the percent where a gun was involved.",
+                  "notes": wnotes, "levels": {"state": dict(gun_share)}})
 
     pct = lambda u: f"{100 * u[0] / u[1]:.0f}%" if u[1] else "some"
     per_group = ("Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data "
