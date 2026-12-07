@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T05:12:11+00:00",
+  "generated": "2026-12-07T08:27:26+00:00",
   "metrics": [
     {
       "description": "Average adjusted gross income reported on individual tax returns.",
@@ -874,9 +874,128 @@
     {
       "description": "Arrests for all offenses per 100,000 residents, by calendar year, scaled up for agencies that didn't report.",
       "format": "rate",
-      "groups": {},
+      "groups": {
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        },
+        "sex": {
+          "label": "Sex",
+          "values": {
+            "female": {
+              "label": "Female",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "male": {
+              "label": "Male",
+              "levels": {
+                "state": [
+                  "2019",
+                  "2020",
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "crime_arrests_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Arrests (FBI)",
       "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
       "short": "Arrests",
@@ -889,14 +1008,58 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Arson: offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_arson_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Arson rate (FBI)",
       "per_group_note": "",
       "short": "Arson",
@@ -908,14 +1071,58 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Aggravated assault (an attack causing serious injury or using a weapon): offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_assault_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Aggravated assault rate (FBI)",
       "per_group_note": "",
       "short": "Aggravated assault",
@@ -928,14 +1135,58 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Burglary (breaking into a building to commit a crime): offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_burglary_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Burglary rate (FBI)",
       "per_group_note": "",
       "short": "Burglary",
@@ -949,14 +1200,58 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Motor vehicle theft: offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_car_theft_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Car theft rate (FBI)",
       "per_group_note": "",
       "short": "Car theft",
@@ -973,14 +1268,22 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Aggravated assaults with a gun per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_gun_assault_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Aggravated assaults with a gun (FBI)",
       "per_group_note": "",
       "short": "Gun assaults",
@@ -994,14 +1297,22 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Murders with a gun per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_gun_murder_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Murders with a gun (FBI)",
       "per_group_note": "",
       "short": "Gun murders",
@@ -1017,14 +1328,22 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Violent crimes involving a gun per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_gun_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Violent crimes involving a gun (FBI)",
       "per_group_note": "",
       "short": "Gun crime",
@@ -1043,14 +1362,22 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Robberies with a gun per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_gun_robbery_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Robberies with a gun (FBI)",
       "per_group_note": "",
       "short": "Gun robberies",
@@ -1066,14 +1393,22 @@
         "holdup"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Of murders, rapes, robberies and aggravated assaults reported to police, the percent where a gun was involved.",
       "format": "percent",
       "groups": {},
       "id": "crime_gun_share",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Share of violent crimes involving a gun (FBI)",
       "per_group_note": "",
       "short": "Gun share of violent crime",
@@ -1089,14 +1424,22 @@
         "shooting"
       ],
       "unit": "%",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Violent crimes involving a knife per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_knife_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Violent crimes involving a knife (FBI)",
       "per_group_note": "",
       "short": "Knife crime",
@@ -1111,14 +1454,58 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Murder and non-negligent manslaughter: offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_murder_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Murder rate (FBI)",
       "per_group_note": "",
       "short": "Murder",
@@ -1132,14 +1519,134 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "People reported as offenders in violent incidents, per 100,000 residents, by calendar year.",
       "format": "rate",
-      "groups": {},
+      "groups": {
+        "ethnicity": {
+          "label": "Ethnicity",
+          "values": {
+            "hispanic": {
+              "label": "Hispanic / Latino",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        },
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        },
+        "sex": {
+          "label": "Sex",
+          "values": {
+            "female": {
+              "label": "Female",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "male": {
+              "label": "Male",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "crime_offenders_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Violent crime offenders (FBI)",
       "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
       "short": "Offenders",
@@ -1153,7 +1660,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -1164,12 +1671,47 @@
         "county": [
           "2019",
           "2020",
+          "2021",
           "2022",
           "2023",
           "2024",
           "2025"
         ],
         "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
           "2019",
           "2020",
           "2021",
@@ -1185,14 +1727,58 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Rape: offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_rape_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Rape rate (FBI)",
       "per_group_note": "",
       "short": "Rape",
@@ -1207,14 +1793,58 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Robbery (taking property by force or threat): offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_robbery_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Robbery rate (FBI)",
       "per_group_note": "",
       "short": "Robbery",
@@ -1228,14 +1858,58 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Larceny-theft (theft without force, like shoplifting or stealing from cars): offenses known to police per 100,000 residents, by calendar year.",
       "format": "rate",
       "groups": {},
       "id": "crime_theft_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Theft rate (FBI)",
       "per_group_note": "",
       "short": "Theft",
@@ -1249,14 +1923,134 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Victims of violent incidents reported to police, per 100,000 residents, by calendar year.",
       "format": "rate",
-      "groups": {},
+      "groups": {
+        "ethnicity": {
+          "label": "Ethnicity",
+          "values": {
+            "hispanic": {
+              "label": "Hispanic / Latino",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        },
+        "race": {
+          "label": "Race",
+          "values": {
+            "aian": {
+              "label": "American Indian / Alaska Native",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "asian": {
+              "label": "Asian",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "black": {
+              "label": "Black",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "nhpi": {
+              "label": "Native Hawaiian / Pacific Islander",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "white": {
+              "label": "White",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        },
+        "sex": {
+          "label": "Sex",
+          "values": {
+            "female": {
+              "label": "Female",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            },
+            "male": {
+              "label": "Male",
+              "levels": {
+                "state": [
+                  "2021",
+                  "2022",
+                  "2023",
+                  "2024",
+                  "2025"
+                ]
+              }
+            }
+          }
+        }
+      },
       "id": "crime_victims_rate",
-      "levels": {},
+      "levels": {
+        "state": [
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
       "name": "Violent crime victims (FBI)",
       "per_group_note": "Per 100,000 residents of each group (Census ACS population). Police record most Hispanic people as White, and FBI data has no 'Some other race' or 'Two or more races', so the White rate divides by Census White, Some Other Race and Two or More Races combined. Groups under 50,000 people in a state are left out.",
       "short": "Victims",
@@ -1269,7 +2063,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Murder, rape, robbery and aggravated assault offenses known to police, per 100,000 residents, by calendar year.",
@@ -1280,12 +2074,47 @@
         "county": [
           "2019",
           "2020",
+          "2021",
           "2022",
           "2023",
           "2024",
           "2025"
         ],
         "state": [
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
           "2019",
           "2020",
           "2021",
@@ -1301,7 +2130,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T04:27:25+00:00"
+      "updated": "2026-12-07T08:27:25+00:00"
     },
     {
       "description": "Adults ever told they have depression, age-adjusted percent of adults.",
