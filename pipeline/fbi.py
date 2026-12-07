@@ -46,6 +46,8 @@ class Api:
         self.key = key
         self.budget = budget
         self.min_gap = 3.7 if key != "DEMO_KEY" else 2.0  # stay under 1,000/hour
+        self.fail_streak = 0
+        self.failures = 0
 
     def get(self, path, params=None):
         if self.budget.left <= 0:
@@ -57,8 +59,10 @@ class Api:
         self.budget.used += 1
         t = time.time()
         try:
-            return http_json(url, headers={"X-Api-Key": self.key, "Accept": "application/json"}, retries=2,
-                             timeout=60)
+            out = http_json(url, headers={"X-Api-Key": self.key, "Accept": "application/json"}, retries=2,
+                            timeout=60)
+            self.fail_streak = 0
+            return out
         except urllib.error.HTTPError as e:
             if e.code == 429:
                 log("  rate limited (429); stopping this run")
@@ -67,11 +71,27 @@ class Api:
                 raise StopIteration
             if e.code in (401, 403):
                 raise SystemExit(f"FBI API rejected the key (HTTP {e.code}). Check the FBI_API_KEY secret.")
-            raise
+            return self._failed(path, f"HTTP {e.code}")
+        except Exception as e:  # timeouts, resets: skip this item, retry it next run
+            return self._failed(path, type(e).__name__)
         finally:
             dt_ = time.time() - t
             if dt_ < self.min_gap:
                 time.sleep(self.min_gap - dt_)
+
+
+def _failed_impl(self, path, why):
+    self.fail_streak += 1
+    self.failures += 1
+    log(f"  skipped {path} ({why}); will retry next run")
+    if self.fail_streak >= 10:
+        log("  10 failures in a row: the FBI API looks down; stopping this run")
+        self.budget.left = 0
+        raise StopIteration
+    return None
+
+
+Api._failed = _failed_impl
 
 
 def _yearly(resp: dict, prefer: str | None) -> dict:
@@ -153,6 +173,8 @@ def run():
                 k = f"{abbr}:{off}"
                 if _stale(states_cache.get(k), 30):
                     resp = api.get(f"/summarized/state/{abbr}/{off}", span)
+                    if resp is None:
+                        continue
                     if not states_cache and budget.used == 1:
                         write_json(FBI_DIR / "samples" / "state_sample.json", resp, compact=False)
                     name = next(n for _, a, n in STATES if a == abbr)
@@ -162,6 +184,8 @@ def run():
             agencies = read_json(FBI_DIR / f"agencies_{abbr}.json")
             if _stale(agencies, 120):
                 raw = api.get(f"/agency/byStateAbbr/{abbr}")
+                if raw is None:
+                    continue
                 lst = []
                 groups = raw.items() if isinstance(raw, dict) else [("", raw)]
                 for county, items in groups:
@@ -180,6 +204,8 @@ def run():
                         e = series.get(a["ori"], {}).get(off)
                         if _stale(e, 150):
                             resp = api.get(f"/summarized/agency/{a['ori']}/{off}", span)
+                            if resp is None:
+                                continue
                             if not (FBI_DIR / "samples" / "agency_sample.json").exists():
                                 write_json(FBI_DIR / "samples" / "agency_sample.json", resp, compact=False)
                             series.setdefault(a["ori"], {})[off] = {"fetched": now_iso(),
@@ -191,7 +217,7 @@ def run():
         log("  request budget used up; continuing next run")
     finally:
         write_json(FBI_DIR / "states.json", states_cache)
-    log(f"  requests used this run: {budget.used}")
+    log(f"  requests used this run: {budget.used} ({api.failures} skipped after errors)")
     build_metrics()
 
 
