@@ -190,13 +190,11 @@
         <div class="hero">
           <h1>What do you want to compare?</h1>
           <p class="muted">Every dataset, group, place and year is a card. Pick cards and the comparison builds itself.</p>
-          <div class="searchbar"><input type="search" id="q" placeholder="Search cards, e.g. white black crime texas" autocomplete="off" aria-label="Search cards">
-            <button class="primary" id="addall" hidden>Add cards</button></div>
-          <div id="interp"></div>
+          <input type="search" id="q" hidden><button id="addall" hidden></button><div id="interp"></div>
         </div>
         <div class="hand-head"><h2>Your cards</h2><span class="small muted">The comparison updates by itself whenever you add or remove a card. Click a card to remove it.</span></div>
         <div class="hand-wrap">
-          <div class="hand" id="hand">${hand.length ? hand.map((c) => cardHTML(c, { inHand: true })).join("") : `<p class="muted small">No cards yet. Search above or click any card below. Start with a <b>topic</b>, like Gun crime or Home value.</p>`}</div>
+          <div class="hand" id="hand">${hand.length ? hand.map((c) => cardHTML(c, { inHand: true })).join("") : `<p class="muted small">No cards yet. Click any card below. Start with a <b>topic</b>, like Gun crime or Home value.</p>`}</div>
           ${hand.length ? `<button class="chip" id="clear">Clear all</button>` : ""}
         </div>
         <div id="why" aria-live="polite"></div>

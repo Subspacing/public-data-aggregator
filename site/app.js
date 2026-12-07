@@ -102,7 +102,6 @@
       if (view === "catalog") renderCatalog(params);
       else if (view === "import") renderImport(params);
       else if (view === "about") renderAbout();
-      else if (view === "compare") await renderCompare(params);
       else {
         if (!window.CardsView) await new Promise((r) => addEventListener("DOMContentLoaded", r, { once: true }));
         await window.CardsView.render(app, params);
@@ -590,7 +589,7 @@
         </div>
         <div id="map"></div>
         ${S.imports.length ? `<div class="card stack"><h3>Your imported datasets</h3>${S.imports.map((m, i) => `<div class="result"><div><b>${esc(m.name)}</b><div class="d">${esc(m.sourceLabel || "")} · ${Object.entries(m.levels).map(([l, ys]) => `${Object.values(ys).reduce((a, v) => a + Object.keys(v).length, 0)} ${l} values`).join(", ")}</div></div>
-          <div class="row"><a class="btn" href="#/compare?x=${esc(m.id)}">Compare</a><button data-del="${i}">Remove</button></div></div>`).join("")}</div>` : ""}
+          <div class="row"><a class="btn" href="#/?c=t.${esc(m.id)}">Compare</a><button data-del="${i}">Remove</button></div></div>`).join("")}</div>` : ""}
       </div>`;
     const msg = (t, warn) => ($("#imsg").innerHTML = t ? `<p class="note${warn ? " warn" : ""}">${t}</p>` : "");
     const load = (text, meta) => {
@@ -731,7 +730,7 @@
       const saved = saveImports();
       const other = b.level === "county" ? "crime_violent_rate" : "crime_violent_rate";
       if (!saved) alert("Imported for this visit only. This browser isn't letting the site keep it.");
-      setHash("compare", { x: m.id, y: metaOf(other) ? other : (metricList().find((x) => x.id !== m.id)?.id || m.id), lvl: b.level });
+      setHash("cards", { c: "t." + m.id });
     });
   }
 
