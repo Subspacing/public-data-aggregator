@@ -27,10 +27,10 @@ def main():
         data[rel] = obj
     html = (SITE / "index.html").read_text()
     css = (SITE / "styles.css").read_text()
-    js = "\n".join((SITE / f).read_text() for f in ("stats.js", "app.js"))
+    js = "\n".join((SITE / f).read_text() for f in ("stats.js", "app.js", "cards.js", "glossary.js"))
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>\n{css}\n</style>")
-    html = html.replace('<script src="stats.js"></script>\n<script src="app.js"></script>',
+    html = html.replace('<script src="stats.js"></script>\n<script src="app.js"></script>\n<script src="cards.js"></script>\n<script src="glossary.js"></script>',
                         f"<script>window.__PDA_DATA__={payload};</script>\n<script>\n{js}\n</script>")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html)

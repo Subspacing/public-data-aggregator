@@ -1,0 +1,580 @@
+/* Data Splicer: the card picker ("Explore").
+   Every dataset, group, place and year is a card. Pick cards; the page works out the comparison:
+   - cards of the same kind become side-by-side series (White + Black)
+   - different topics become dimensions (2 = scatter, 3+ = scatter colored by the third + a correlation grid)
+   - several places become small charts side by side */
+(function () {
+  "use strict";
+  const P = window.PDA;
+  const { S, esc, fmt } = P;
+  const KIND_LABEL = { topic: "Topic", group: "Group", place: "Place", time: "Year" };
+  const KIND_PLURAL = { topic: "Topics", group: "Groups", place: "Places", time: "Years" };
+  const SUBJECT = { "fbi-cde": "Crime", "zillow-research": "Housing", "usda-ers-lram": "Food", "census-acs": "People & money", import: "Your imports" };
+  const SYN = {
+    white: "white caucasian", black: "black african american", hispanic: "hispanic latino latina latinx",
+    asian: "asian", aian: "american indian native alaska indigenous", nhpi: "pacific islander native hawaiian",
+    male: "male men man boys", female: "female women woman girls",
+  };
+  // fixed color per group, so a group keeps its color whatever else is picked
+  const GROUP_COLOR = { white: 1, black: 2, hispanic: 3, asian: 4, female: 5, male: 6, nhpi: 7, aian: 8 };
+  const MAX_SCATTER_SERIES = 3;
+
+  let CARDS = null;
+
+  // ---------- card catalog ----------
+  function buildCards() {
+    const cards = [];
+    for (const m of P.metricList()) {
+      cards.push({
+        id: "t." + m.id, kind: "topic", label: m.short || m.name, sub: m.name, metric: m.id,
+        subject: m.imported ? "Your imports" : SUBJECT[m.source] || "Other",
+        terms: [m.short, m.name, (m.tags || []).join(" "), m.description, SUBJECT[m.source]].join(" ").toLowerCase(),
+      });
+    }
+    const groups = {};
+    for (const m of P.metricList()) {
+      for (const [dim, d] of Object.entries(m.groups || {})) {
+        for (const [g, v] of Object.entries(d.values || {})) groups[g] = { dim, g, label: v.label, dimLabel: d.label };
+      }
+    }
+    for (const x of Object.values(groups)) {
+      cards.push({ id: `g.${x.dim}.${x.g}`, kind: "group", label: x.label, sub: x.dimLabel, dim: x.dim, g: x.g,
+        terms: `${x.label} ${SYN[x.g] || ""} ${x.dimLabel}`.toLowerCase() });
+    }
+    cards.push({ id: "p.us", kind: "place", label: "United States", sub: "All states", level: "us", terms: "united states us usa america national all states nationwide" });
+    for (const [f, st] of Object.entries(S.geo.state).sort((a, b) => a[1].name.localeCompare(b[1].name))) {
+      cards.push({ id: "p." + f, kind: "place", label: st.name, sub: "State", level: "state", fips: f, terms: `${st.name} ${st.abbr}`.toLowerCase() });
+    }
+    for (const [f, c] of Object.entries(S.geo.county)) {
+      const st = S.geo.state[f.slice(0, 2)] || {};
+      cards.push({ id: "p." + f, kind: "place", label: `${c.name}, ${c.state}`, sub: "County", level: "county", fips: f, county: true, pop: c.pop || 0,
+        terms: `${c.name} ${c.state} ${st.name || ""}`.toLowerCase() });
+    }
+    const years = new Set();
+    for (const m of P.metricList()) {
+      for (const ys of Object.values(m.levels || {})) ys.forEach((y) => +y >= 2010 && years.add(y));
+    }
+    [...years].sort().reverse().forEach((y) => cards.push({ id: "y." + y, kind: "time", label: y, sub: "Year", year: y, terms: y }));
+    return cards;
+  }
+  const cardById = (id) => CARDS.find((c) => c.id === id);
+
+  // ---------- availability helpers ----------
+  function metaYears(meta, group, level) {
+    if (!meta) return [];
+    if (!group) return meta.levels?.[level] || [];
+    return meta.groups?.[group.dim]?.values?.[group.g]?.levels?.[level] || [];
+  }
+  function supportsGroup(meta, group) { return !!meta.groups?.[group.dim]?.values?.[group.g]; }
+  function vals(metric, group, level, year) {
+    if (group && metric.groups?.[group.dim]?.values?.[group.g]) return metric.groups[group.dim].values[group.g].levels?.[level]?.[year] || {};
+    return metric.levels?.[level]?.[year] || {};
+  }
+
+  // why a card can't be added to the current hand (or "")
+  function conflict(card, hand) {
+    const topics = hand.filter((c) => c.kind === "topic").map((c) => P.metaOf(c.metric));
+    const groups = hand.filter((c) => c.kind === "group");
+    if (card.kind === "group" && topics.length && !topics.some((m) => supportsGroup(m, card))) {
+      return `No ${card.sub.toLowerCase()} breakdown in ${topics.map((m) => m.short || m.name).join(" or ")}`;
+    }
+    if (card.kind === "topic") {
+      const m = P.metaOf(card.metric);
+      const miss = groups.filter((g) => !supportsGroup(m, g));
+      if (groups.length && miss.length === groups.length) return `Not broken down by ${[...new Set(miss.map((g) => g.sub.toLowerCase()))].join(" or ")}`;
+      if (hand.some((c) => c.kind === "place" && c.county) && !m.levels.county) return "No county-level data";
+    }
+    if (card.kind === "place" && card.county && topics.length && !topics.some((m) => m.levels.county)) return "Picked topics have no county-level data";
+    return "";
+  }
+
+  // ---------- search ----------
+  const MULTI = ["new york", "new jersey", "new mexico", "new hampshire", "north carolina", "north dakota", "south carolina",
+    "south dakota", "west virginia", "rhode island", "district of columbia", "united states", "pacific islander", "native american",
+    "american indian", "african american", "property crime", "violent crime", "home value", "home values", "food desert", "food deserts",
+    "food access", "median income", "household income", "poverty rate"];
+  function tokens(q) {
+    let s = " " + q.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+    const out = [];
+    for (const m of MULTI) if (s.includes(" " + m + " ")) { out.push(m); s = s.replace(" " + m + " ", " "); }
+    return out.concat(s.trim().split(" ").filter(Boolean));
+  }
+  function matchToken(card, t) {
+    const label = card.label.toLowerCase();
+    if (label === t) return 3;
+    if (card.kind === "place" && !card.county && card.terms.split(" ").includes(t)) return 3; // state abbreviation
+    if (card.terms.includes(t)) return label.startsWith(t) ? 2 : 1;
+    return 0;
+  }
+  // best card(s) for each token: unambiguous ones can be added in one go
+  const STOP = new Set(["county", "counties", "in", "and", "vs", "versus", "of", "the", "for", "by", "compare", "with", "data", "rate", "rates", "per", "to", "a"]);
+  function interpret(q, hand, pass2) {
+    const res = [];
+    for (const t of tokens(q)) {
+      if (t.length < 2 || STOP.has(t)) continue;
+      const scored = CARDS.filter((c) => !c.county || t.length >= 4)
+        .map((c) => ({ c, s: matchToken(c, t) })).filter((x) => x.s > 0)
+        .sort((a, b) => b.s - a.s || (a.c.county ? 1 : 0) - (b.c.county ? 1 : 0) || (b.c.pop || 0) - (a.c.pop || 0));
+      if (!scored.length) { res.push({ t, cards: [] }); continue; }
+      const top = scored.filter((x) => x.s === scored[0].s && !x.c.county).map((x) => x.c);
+      const cands = (top.length ? top : scored.slice(0, 8).map((x) => x.c)).slice(0, 10);
+      // prefer cards that fit the hand (e.g. "crime" + White -> only crime topics with a race breakdown)
+      const fits = cands.filter((c) => !conflict(c, hand));
+      res.push({ t, cards: fits.length ? fits : cands });
+    }
+    if (!pass2) {
+      const sure = res.filter((x) => x.cards.length === 1).map((x) => x.cards[0]);
+      if (sure.length) return interpret(q, hand.concat(sure), true);
+    }
+    return res;
+  }
+
+  // ---------- page ----------
+  async function render(app, params) {
+    if (!CARDS || CARDS.__imports !== S.imports.length) { CARDS = buildCards(); CARDS.__imports = S.imports.length; }
+    const hand = (params.c || "").split(",").map(cardById).filter(Boolean);
+    const setHand = (h) => P.setHash("cards", h.length ? { c: h.map((c) => c.id).join(",") } : {});
+
+    app.innerHTML = `
+      <div class="stack">
+        <div class="hero">
+          <h1>What do you want to compare?</h1>
+          <p class="muted">Every dataset, group, place and year is a card. Pick cards and the comparison builds itself.</p>
+          <div class="searchbar"><input type="search" id="q" placeholder="Try: white black crime texas" autocomplete="off" aria-label="Search cards">
+            <button class="primary" id="addall" hidden>Add</button></div>
+          <div id="interp"></div>
+        </div>
+        <div class="hand-wrap">
+          <div class="hand" id="hand">${hand.length ? hand.map((c) => cardHTML(c, { inHand: true })).join("") : `<p class="muted small">No cards picked yet. Search above, or start from the cards below.</p>`}</div>
+          ${hand.length ? `<button class="chip" id="clear">Clear all</button>` : ""}
+        </div>
+        <div id="result"></div>
+        <div id="browse"></div>
+      </div>`;
+
+    const q = app.querySelector("#q");
+    const browse = app.querySelector("#browse");
+    const add = (cards) => {
+      const ids = new Set(hand.map((c) => c.id));
+      setHand(hand.concat(cards.filter((c) => !ids.has(c.id))));
+    };
+    app.querySelector("#hand").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-card]"); if (!b) return;
+      setHand(hand.filter((c) => c.id !== b.dataset.card));
+    });
+    app.querySelector("#clear")?.addEventListener("click", () => setHand([]));
+    const onPick = (e) => {
+      const b = e.target.closest("[data-card]"); if (!b || b.classList.contains("off")) return;
+      add([cardById(b.dataset.card)]);
+    };
+    browse.addEventListener("click", onPick);
+    app.querySelector("#interp").addEventListener("click", onPick);
+
+    const drawSearch = () => {
+      const text = q.value.trim();
+      const interp = text ? interpret(text, hand) : [];
+      const sure = interp.filter((x) => x.cards.length === 1).map((x) => x.cards[0]).filter((c) => !hand.some((h) => h.id === c.id));
+      const addBtn = app.querySelector("#addall");
+      addBtn.hidden = !sure.length;
+      addBtn.textContent = sure.length ? `Add ${sure.map((c) => c.label).join(" + ")}` : "Add";
+      addBtn.onclick = () => add(sure);
+      app.querySelector("#interp").innerHTML = interp.length ? `<div class="interp">${interp.map((x) => `
+        <div class="interp-row"><span class="tok">“${esc(x.t)}”</span>${x.cards.length
+          ? `<div class="cards mini">${x.cards.map((c) => cardHTML(c, { hand })).join("")}</div>${x.cards.length > 1 ? `<span class="small muted">pick one</span>` : ""}`
+          : `<span class="small muted">no matching card</span>`}</div>`).join("")}</div>` : "";
+      drawBrowse(text);
+    };
+    const drawBrowse = (text) => {
+      if (text) { browse.innerHTML = ""; return; }
+      const by = (k) => CARDS.filter((c) => c.kind === k && !c.county);
+      const topics = by("topic");
+      const subjects = [...new Set(topics.map((c) => c.subject))];
+      browse.innerHTML = `
+        <section class="deck"><h2>Topics</h2>${subjects.map((s) => `<h3 class="subj">${esc(s)}</h3><div class="cards">${topics.filter((c) => c.subject === s).map((c) => cardHTML(c, { hand })).join("")}</div>`).join("")}</section>
+        <section class="deck"><h2>Groups</h2><div class="cards">${by("group").map((c) => cardHTML(c, { hand })).join("")}</div></section>
+        <section class="deck"><h2>Places</h2><p class="small muted">Counties are in search: type a county name.</p><div class="cards compact">${by("place").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>
+        <section class="deck"><h2>Years</h2><div class="cards compact">${by("time").map((c) => cardHTML(c, { hand, compact: true })).join("")}</div></section>`;
+    };
+    q.addEventListener("input", drawSearch);
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter") app.querySelector("#addall").hidden || app.querySelector("#addall").click(); });
+    drawSearch();
+    if (!hand.length) q.focus({ preventScroll: true });
+
+    await renderResult(app.querySelector("#result"), hand);
+  }
+
+  function cardHTML(c, o = {}) {
+    const why = o.hand && !o.inHand ? conflict(c, o.hand) : "";
+    const picked = o.hand && o.hand.some((h) => h.id === c.id);
+    return `<button class="dcard k-${c.kind}${why ? " off" : ""}${picked ? " picked" : ""}${o.compact ? " sm" : ""}" data-card="${esc(c.id)}"
+      title="${esc(why || (o.inHand ? "Remove " : "Add ") + c.label)}"${picked && !o.inHand ? " disabled" : ""}>
+      <span class="kind">${KIND_LABEL[c.kind]}</span><span class="lbl">${esc(c.label)}</span>
+      ${!o.compact && c.sub && c.sub !== c.label ? `<span class="sub">${esc(c.sub)}</span>` : ""}
+      ${o.inHand ? `<span class="x" aria-hidden="true">×</span>` : ""}</button>`;
+  }
+
+  // ---------- turning a hand into a comparison ----------
+  async function renderResult(box, hand) {
+    const topicCards = hand.filter((c) => c.kind === "topic");
+    const groups = hand.filter((c) => c.kind === "group");
+    const places = hand.filter((c) => c.kind === "place");
+    const years = hand.filter((c) => c.kind === "time").map((c) => c.year).sort();
+    if (!topicCards.length) {
+      box.innerHTML = hand.length ? `<div class="card-note">Add a <b>topic</b> card (like Arrests or Home values) to see data.</div>` : examples();
+      box.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => P.setHash("cards", { c: b.dataset.ex })));
+      return;
+    }
+    box.innerHTML = `<p class="muted">Loading data…</p>`;
+    const metrics = await Promise.all(topicCards.map((c) => P.getMetric(c.metric)));
+    const metas = topicCards.map((c) => P.metaOf(c.metric));
+    const ctx = { hand, metrics, metas, groups, places, years, notes: [] };
+    let html;
+    try {
+      html = metrics.length === 1 ? oneTopic(ctx) : manyTopics(ctx);
+    } catch (e) {
+      console.error(e);
+      html = { html: `<div class="card-note">Couldn't build this comparison: ${esc(e.message)}</div>` };
+    }
+    const notes = [...new Set(metrics.flatMap((m) => m.notes || []).concat(ctx.notes))];
+    box.innerHTML = `<div class="card stack outcome">${html.html}
+      <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}
+      <p class="small">Sources: ${[...new Set(metrics.map((m) => m.source))].map((s) => { const src = P.sourceOf(s); return src ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(s); }).join(" · ")}</p></details></div>`;
+    html.after && html.after(box);
+  }
+
+  function examples() {
+    const ex = [
+      ["Offenders by race in Texas", "t.crime_offenders_rate,g.race.white,g.race.black,p.48"],
+      ["Arrests by sex, California vs Texas", "t.crime_arrests_rate,g.sex.male,g.sex.female,p.06,p.48"],
+      ["Violent crime vs home values", "t.zhvi,t.crime_violent_rate"],
+      ["Food deserts, poverty and income", "t.food_desert_pop_share,t.poverty_rate,t.median_household_income"],
+      ["Income by race in Georgia counties", "t.median_household_income,g.race.white,g.race.black,p.13"],
+    ].filter(([, ids]) => ids.split(",").every((id) => cardById(id)));
+    if (!ex.length) return "";
+    return `<div class="examples"><span class="small muted">Examples:</span> ${ex.map(([t, ids]) => `<button class="chip" data-ex="${esc(ids)}">${esc(t)}</button>`).join("")}</div>`;
+  }
+
+  // series = what gets its own color: groups (or the total), or places when there are no groups
+  function seriesFor(ctx, meta) {
+    const gs = ctx.groups.filter((g) => supportsGroup(meta, g));
+    const skipped = ctx.groups.filter((g) => !supportsGroup(meta, g));
+    if (skipped.length) ctx.notes.push(`${meta.short || meta.name} has no breakdown for ${skipped.map((g) => g.label).join(", ")}, so it's shown as a total.`);
+    return gs.length ? gs.map((g) => ({ group: g, label: g.label, color: GROUP_COLOR[g.g] || 1 })) : [{ group: null, label: "All people", color: 1 }];
+  }
+  const unitLabel = (m, group) => (group && m.per_group_note ? `${m.unit.replace(" residents", "")} residents of each group` : m.unit);
+
+  // --- one topic: trend per place, or a ranking of places
+  function oneTopic(ctx) {
+    const m = ctx.metrics[0], meta = ctx.metas[0];
+    let series = seriesFor(ctx, meta);
+    const specific = ctx.places.filter((p) => p.level !== "us");
+    const title = `${esc(m.name)}${series[0].group ? " by " + esc(series.map((s) => s.label).join(", ")) : ""}`;
+
+    if (!specific.length) {
+      // ranking across states (or counties when that's all there is)
+      const level = meta.levels.state ? "state" : "county";
+      const year = ctx.years.find((y) => series.every((s) => metaYears(meta, s.group, level).includes(y)))
+        || lastCommon(series.map((s) => metaYears(meta, s.group, level)));
+      if (!year) return { html: `<h2>${title}</h2><div class="card-note">No year has data for all picked groups.</div>` };
+      const rows = Object.keys(level === "state" ? S.geo.state : S.geo.county).map((f) => ({
+        f, name: P.placeName(level, f), v: series.map((s) => vals(m, s.group, level, year)[f]),
+      })).filter((r) => r.v.some((v) => v != null));
+      rows.sort((a, b) => (b.v[0] ?? -Infinity) - (a.v[0] ?? -Infinity));
+      const shown = level === "county" && rows.length > 40 ? rows.slice(0, 20).concat([{ gap: true }], rows.slice(-20)) : rows;
+      return {
+        html: `<h2>${title}</h2><p class="muted">${P.LEVEL_PLURAL[level] === "states" ? "States" : "Counties"}, ${esc(year)}, ${esc(unitLabel(m, series[0].group))}. Sorted by ${esc(series[0].label)}.</p>
+          ${legend(series)}<div class="fig" id="fig"></div>`,
+        after: (box) => dotPlot(box.querySelector("#fig"), shown, series, m),
+      };
+    }
+
+    // trend (or bars, when there's one year) for each picked place
+    const panels = specific.map((p) => {
+      let level = p.level;
+      let fips = p.fips;
+      if (level === "county" && !meta.levels.county) { level = "state"; fips = p.fips.slice(0, 2); ctx.notes.push(`${m.short} isn't available by county, so ${p.label} shows its state.`); }
+      if (!meta.levels[level]) return null;
+      return { p, level, fips, name: P.placeName(level, fips) };
+    }).filter(Boolean);
+    if (!panels.length) return { html: `<h2>${title}</h2><div class="card-note">${esc(m.short)} isn't available for those places.</div>` };
+
+    const allYears = [...new Set(series.flatMap((s) => panels.flatMap((pn) => metaYears(meta, s.group, pn.level))))].sort();
+    const yrs = ctx.years.length ? allYears.filter((y) => ctx.years.includes(y)) : allYears;
+    // with several places and no groups, color by place on one chart; with groups, one panel per place
+    let lineSets;
+    if (panels.length > 1 && !series[0].group) {
+      lineSets = [{ title: "", lines: panels.map((pn, i) => ({ label: pn.name, color: i + 1, pts: yrs.map((y) => [y, vals(m, null, pn.level, y)[pn.fips]]) })) }];
+      series = panels.map((pn, i) => ({ label: pn.name, color: i + 1 }));
+    } else {
+      lineSets = panels.map((pn) => ({ title: panels.length > 1 ? pn.name : "", lines: series.map((s) => ({ label: s.label, color: s.color, pts: yrs.map((y) => [y, vals(m, s.group, pn.level, y)[pn.fips]]) })) }));
+    }
+    const latest = summarizeLatest(lineSets, m);
+    const single = yrs.length <= 1;
+    return {
+      html: `<h2>${title}${panels.length === 1 ? " · " + esc(panels[0].name) : ""}</h2>
+        <p class="muted">${esc(unitLabel(m, series[0].group))}${single ? ", " + esc(yrs[0] || "") : ", by year"}.</p>
+        ${latest}${legend(series)}
+        <div class="multiples ${lineSets.length > 1 ? "n" + Math.min(lineSets.length, 3) : ""}">${lineSets.map((ls, i) => `<div>${ls.title ? `<h3>${esc(ls.title)}</h3>` : ""}<div class="fig" id="fig${i}"></div></div>`).join("")}</div>`,
+      after: (box) => {
+        const all = lineSets.flatMap((ls) => ls.lines.flatMap((l) => l.pts.map((p) => p[1]))).filter((v) => v != null);
+        const ymax = Math.max(...all, 0);
+        lineSets.forEach((ls, i) => (single ? barChart : lineChart)(box.querySelector("#fig" + i), ls.lines, m, ymax));
+      },
+    };
+  }
+
+  function summarizeLatest(lineSets, m) {
+    const rows = [];
+    for (const ls of lineSets) {
+      for (const l of ls.lines) {
+        const pts = l.pts.filter((p) => p[1] != null);
+        if (!pts.length) continue;
+        const [y, v] = pts[pts.length - 1];
+        const first = pts[0];
+        const chg = pts.length > 1 && first[1] ? (v - first[1]) / first[1] * 100 : null;
+        rows.push(`<div class="stat"><div class="k"><i class="sw c${l.color}"></i>${esc(l.label)}${ls.title ? " · " + esc(ls.title) : ""}</div>
+          <div class="v">${fmt(v, m.format)}</div>${m.format === "rate" && P.oneIn(v) ? `<div class="s plain">${P.oneIn(v)}${m.unit && /100k/.test(m.unit) ? "" : ""} a year</div>` : ""}
+          <div class="s">${esc(y)}${chg != null ? ` · ${chg >= 0 ? "up" : "down"} ${Math.abs(chg).toFixed(0)}% since ${esc(first[0])}` : ""}</div></div>`);
+      }
+    }
+    return rows.length ? `<div class="headline">${rows.slice(0, 8).join("")}</div>` : "";
+  }
+
+  // --- two or more topics: places as points
+  function manyTopics(ctx) {
+    const { metrics, metas } = ctx;
+    const [X, Y, Z] = metrics, [xm, ym, zm] = metas;
+    // level: counties when every topic has them, else states
+    const level = metas.every((m) => m.levels.county) ? "county" : metas.every((m) => m.levels.state) ? "state" : null;
+    if (!level) return { html: `<div class="card-note">These topics don't share a geography (state or county), so they can't be lined up.</div>` };
+    // series: groups supported by at least one topic; scatter keeps at most 3 colors (beyond that, use small multiples)
+    let series = ctx.groups.length ? ctx.groups.map((g) => ({ group: g, label: g.label, color: GROUP_COLOR[g.g] || 1 })) : [{ group: null, label: "All people", color: 1 }];
+    for (const g of ctx.groups) {
+      const missing = metas.filter((m) => !supportsGroup(m, g));
+      if (missing.length) ctx.notes.push(`${missing.map((m) => m.short || m.name).join(", ")} has no ${g.label} breakdown, so it uses the total for everyone.`);
+    }
+    const states = ctx.places.filter((p) => p.level === "state").map((p) => p.fips);
+    const counties = ctx.places.filter((p) => p.level === "county").map((p) => p.fips);
+    const inScope = (f) => {
+      if (level === "county") return !states.length || states.includes(f.slice(0, 2)) || counties.includes(f);
+      return states.length < 3 || states.includes(f);
+    };
+    const highlight = new Set(level === "state" ? states : counties);
+    const yearOf = (m, other, s) => {
+      const ys = metaYears(m, s.group && supportsGroup(m, s.group) ? s.group : null, level);
+      const want = ctx.years.find((y) => ys.includes(y));
+      if (want) return want;
+      const os = metaYears(other, null, level);
+      const shared = ys.filter((y) => os.includes(y));
+      if (shared.length) return shared[shared.length - 1];
+      const t = +os[os.length - 1];
+      return ys.reduce((b, y) => (Math.abs(+y - t) <= Math.abs(+b - t) ? y : b), ys[ys.length - 1]);
+    };
+    const points = (s, facetState) => {
+      const yx = yearOf(xm, ym, s), yy = yearOf(ym, xm, s), yz = Z ? yearOf(zm, xm, s) : null;
+      const gx = s.group && supportsGroup(xm, s.group) ? s.group : null, gy = s.group && supportsGroup(ym, s.group) ? s.group : null;
+      const gz = Z && s.group && supportsGroup(zm, s.group) ? s.group : null;
+      const vx = vals(X, gx, level, yx), vy = vals(Y, gy, level, yy), vz = Z ? vals(Z, gz, level, yz) : null;
+      const out = [];
+      for (const f in vx) {
+        if (!(f in vy) || !inScope(f) || (vz && !(f in vz))) continue;
+        if (facetState && f.slice(0, 2) !== facetState) continue;
+        out.push({ f, x: vx[f], y: vy[f], z: vz ? vz[f] : null, name: P.placeName(level, f), hl: highlight.has(f) });
+      }
+      return { pts: out, years: [yx, yy, yz] };
+    };
+    // facets: by state (county level, 2+ states), else by group when there are too many groups for one chart
+    let facets;
+    if (level === "county" && states.length >= 2) facets = states.slice(0, 6).map((sf) => ({ title: S.geo.state[sf]?.name, series: series.map((s) => ({ ...s, ...points(s, sf) })) }));
+    else if (series.length > MAX_SCATTER_SERIES || (Z && series.length > 1)) facets = series.map((s) => ({ title: s.label, series: [{ ...s, ...points(s) }] }));
+    else facets = [{ title: "", series: series.map((s) => ({ ...s, ...points(s) })) }];
+
+    const all = facets.flatMap((f) => f.series);
+    const n = all.reduce((a, s) => a + s.pts.length, 0);
+    if (n < 3) return { html: `<div class="card-note">Fewer than 3 ${P.LEVEL_PLURAL[level]} have all of these values${states.length ? " in the picked places" : ""}.</div>` };
+    const yrs = all[0].years;
+    const stats = facets.flatMap((fc) => fc.series.filter((s) => s.pts.length >= 3).map((s) => {
+      const r = Stats.pearson(s.pts.map((p) => p.x), s.pts.map((p) => p.y));
+      const label = [fc.title, series.length > 1 && fc.title !== s.label ? s.label : ""].filter(Boolean).join(" · ") || s.label;
+      return { s, r, n: s.pts.length, label };
+    }));
+    const lead = stats[0];
+    const scopeTxt = level === "county" && states.length ? " in " + states.map((f) => S.geo.state[f]?.name).join(", ") : "";
+    const sentence = (st) => P.plainLink(st.r, esc(lc(xm)), esc(lc(ym)));
+    const numbers = (st) => `<span class="detail small muted"> (correlation r = ${st.r.toFixed(2)}, ${st.n.toLocaleString()} ${P.LEVEL_PLURAL[level]}; ${Stats.strength(st.r).replace(/^a /, "")})</span>`;
+    const summary = stats.length === 1
+      ? `<p class="summary">${scopeTxt ? `In ${esc(scopeTxt.slice(4))}: ` : ""}${sentence(lead)}${numbers(lead)}</p>`
+      : `<ul class="summary">${stats.map((st) => `<li>${series.length > 1 ? `<i class="sw c${st.s.color}"></i>` : ""}<b>${esc(st.label)}:</b> ${sentence(st)}${numbers(st)}</li>`).join("")}</ul>`;
+    const zNote = Z ? `<p class="small muted">Color shows ${esc(Z.name)} (${esc(yrs[2])}): lighter is lower, darker is higher.</p>` : "";
+    const matrix = metrics.length >= 3 ? corrMatrix(ctx, level, inScope, series[0]) : "";
+    return {
+      html: `<h2>${metrics.map((m) => esc(m.short || m.name)).join(" × ")}</h2>
+        <p class="muted">Each dot is a ${level}${scopeTxt}. ${esc(X.short)} ${esc(yrs[0])}, ${esc(Y.short)} ${esc(yrs[1])}.${highlight.size ? " Picked places are outlined." : ""}</p>
+        ${summary}${facets.length === 1 && series.length > 1 ? legend(series) : ""}${zNote}
+        <div class="multiples ${facets.length > 1 ? "n" + Math.min(facets.length, 3) : ""}">${facets.map((f, i) => `<div>${f.title ? `<h3>${esc(f.title)}</h3>` : ""}<div class="fig" id="sc${i}"></div></div>`).join("")}</div>
+        ${matrix}
+        <p class="small muted">This shows how measures move together across places, not what causes what.</p>
+        ${P.detailsToggle()}`,
+      after: (box) => facets.forEach((f, i) => scatter(box.querySelector("#sc" + i), f.series, { X, Y, Z, small: facets.length > 1 })),
+    };
+  }
+  const lc = (m) => { const t = m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
+
+  function corrMatrix(ctx, level, inScope, s) {
+    const { metrics, metas } = ctx;
+    const series = metrics.map((m, i) => {
+      const meta = metas[i];
+      const g = s.group && supportsGroup(meta, s.group) ? s.group : null;
+      const ys = metaYears(meta, g, level);
+      const y = ctx.years.find((x) => ys.includes(x)) || ys[ys.length - 1];
+      return vals(m, g, level, y);
+    });
+    const cell = (i, j) => {
+      if (i === j) return `<td class="diag">—</td>`;
+      const a = [], b = [];
+      for (const f in series[i]) if (f in series[j] && inScope(f)) { a.push(series[i][f]); b.push(series[j][f]); }
+      const r = a.length >= 3 ? Stats.pearson(a, b) : NaN;
+      if (!isFinite(r)) return `<td>–</td>`;
+      const pct = Math.round(Math.abs(r) * 100);
+      const col = r >= 0 ? "var(--pos)" : "var(--neg)";
+      const a_ = Math.abs(r);
+      const word = a_ < 0.1 ? "No clear link" : `${a_ < 0.3 ? "Slightly" : a_ < 0.5 ? "Somewhat" : "Strongly"} ${r > 0 ? "rise together" : "opposite"}`;
+      return `<td style="background:color-mix(in oklab, ${col} ${pct}%, var(--neutral))" title="${a.length} ${P.LEVEL_PLURAL[level]}">${word}<span class="detail"><br><b>r = ${r.toFixed(2)}</b></span></td>`;
+    };
+    return `<h3>How each pair relates across ${P.LEVEL_PLURAL[level]}</h3>
+      <div class="table-scroll matrix"><table><thead><tr><th></th>${metrics.map((m) => `<th>${esc(m.short || m.name)}</th>`).join("")}</tr></thead>
+      <tbody>${metrics.map((m, i) => `<tr><th>${esc(m.short || m.name)}</th>${metrics.map((_, j) => cell(i, j)).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="small muted">Blue: the two go up together. Orange: when one goes up, the other goes down. Gray: little link.</p>`;
+  }
+
+  // ---------- charts ----------
+  function legend(series) {
+    if (series.length < 2) return "";
+    return `<div class="legend">${series.map((s) => `<span><i class="sw c${s.color}"></i>${esc(s.label)}</span>`).join("")}</div>`;
+  }
+  function niceTicks(lo, hi, n = 5) {
+    const span = hi - lo || 1, mag = Math.pow(10, Math.floor(Math.log10(span / n)));
+    const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => span / s <= n) || 10 * mag;
+    const out = []; const top = Math.ceil(hi / step - 1e-9) * step;   // always reach past the highest value
+    for (let v = Math.ceil(lo / step) * step; v <= top + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+    return out;
+  }
+  function size(el, h) { const W = Math.max(280, el.clientWidth || 600); return { W, H: h || Math.round(Math.min(420, Math.max(260, W * 0.5))) }; }
+
+  function lineChart(el, lines, m, ymaxShared) {
+    const { W, H } = size(el);
+    const mg = { l: 56, r: 110, t: 12, b: 30 };
+    const xs = [...new Set(lines.flatMap((l) => l.pts.map((p) => p[0])))].sort();
+    if (!xs.length) { el.innerHTML = `<p class="muted small">No data.</p>`; return; }
+    const ymax = ymaxShared || Math.max(...lines.flatMap((l) => l.pts.map((p) => p[1] ?? 0)));
+    const yt = niceTicks(0, ymax * 1.05);
+    const y1 = yt[yt.length - 1] || 1;
+    const sx = (x) => mg.l + (xs.length === 1 ? 0.5 : xs.indexOf(x) / (xs.length - 1)) * (W - mg.l - mg.r);
+    const sy = (v) => H - mg.b - (v / y1) * (H - mg.t - mg.b);
+    const every = Math.ceil(xs.length / Math.max(2, Math.floor((W - mg.l - mg.r) / 56)));
+    const ends = lines.map((l) => { const p = l.pts.filter((q) => q[1] != null).pop(); return p ? { l, y: sy(p[1]) } : null; }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    el.innerHTML = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">
+      <g class="grid">${yt.map((v) => `<line x1="${mg.l}" x2="${W - mg.r}" y1="${sy(v)}" y2="${sy(v)}"/>`).join("")}</g>
+      ${yt.map((v) => `<text x="${mg.l - 8}" y="${sy(v) + 4}" text-anchor="end">${fmt(v, m.format, true)}</text>`).join("")}
+      ${xs.map((x, i) => (i % every === 0 || i === xs.length - 1) ? `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${esc(x)}</text>` : "").join("")}
+      ${lines.map((l) => { const segs = []; let cur = []; l.pts.forEach((p) => { if (p[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(p); }); if (cur.length) segs.push(cur);
+        return segs.map((sg) => `<path class="ln c${l.color}" d="${sg.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("")}"/>`).join("")
+          + l.pts.filter((p) => p[1] != null).map((p) => `<circle class="pt c${l.color}" cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="4"/>`).join(""); }).join("")}
+      ${ends.map((e) => `<text class="endlbl" x="${W - mg.r + 8}" y="${e.y + 4}">${esc(e.l.label.length > 16 ? e.l.label.slice(0, 15) + "…" : e.l.label)}</text>`).join("")}
+      <line class="cross" x1="0" x2="0" y1="${mg.t}" y2="${H - mg.b}" visibility="hidden"/>
+      <rect class="hit" x="${mg.l}" y="${mg.t}" width="${W - mg.l - mg.r}" height="${H - mg.t - mg.b}"/>
+    </svg>`;
+    const svg = el.querySelector("svg"), cross = svg.querySelector(".cross");
+    svg.querySelector(".hit").addEventListener("mousemove", (e) => {
+      const r = svg.getBoundingClientRect();
+      const px = (e.clientX - r.left) * (W / r.width);
+      const x = xs.reduce((b, v) => (Math.abs(sx(v) - px) < Math.abs(sx(b) - px) ? v : b), xs[0]);
+      cross.setAttribute("x1", sx(x)); cross.setAttribute("x2", sx(x)); cross.setAttribute("visibility", "visible");
+      P.showTip(e, `<b>${esc(x)}</b>${lines.map((l) => { const p = l.pts.find((q) => q[0] === x); return `<div class="r"><span><i class="sw c${l.color}"></i>${esc(l.label)}</span><span>${fmt(p?.[1], m.format)}</span></div>`; }).join("")}`);
+    });
+    svg.querySelector(".hit").addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); P.hideTip(); });
+  }
+
+  function barChart(el, lines, m) {
+    const rows = lines.map((l) => ({ label: l.label, color: l.color, v: l.pts.find((p) => p[1] != null)?.[1] })).filter((r) => r.v != null);
+    const max = Math.max(...rows.map((r) => r.v), 0) || 1;
+    el.innerHTML = `<div class="bars">${rows.map((r) => `<div class="bar-row"><span class="bl">${esc(r.label)}</span>
+      <span class="track"><span class="bar c${r.color}" style="width:${(r.v / max * 100).toFixed(1)}%"></span></span><span class="bv">${fmt(r.v, m.format)}</span></div>`).join("")}</div>`;
+  }
+
+  function dotPlot(el, rows, series, m) {
+    const W = Math.max(300, el.clientWidth || 600), rowH = 22, mg = { l: 150, r: 24, t: 24 };
+    const H = mg.t + rows.length * rowH + 8;
+    const all = rows.flatMap((r) => r.v || []).filter((v) => v != null);
+    const xt = niceTicks(0, Math.max(...all) * 1.05);
+    const x1 = xt[xt.length - 1] || 1;
+    const sx = (v) => mg.l + v / x1 * (W - mg.l - mg.r);
+    el.innerHTML = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ranking">
+      <g class="grid">${xt.map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${mg.t - 6}" y2="${H - 4}"/>`).join("")}</g>
+      ${xt.map((v) => `<text x="${sx(v)}" y="${mg.t - 10}" text-anchor="middle">${fmt(v, m.format, true)}</text>`).join("")}
+      ${rows.map((r, i) => { const y = mg.t + i * rowH + rowH / 2;
+        if (r.gap) return `<text x="${mg.l - 8}" y="${y + 4}" text-anchor="end">⋯</text>`;
+        const vs = r.v.filter((v) => v != null);
+        return `<g class="row" data-i="${i}"><rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}"/>
+          <text x="${mg.l - 8}" y="${y + 4}" text-anchor="end">${esc(r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name)}</text>
+          ${vs.length > 1 ? `<line class="span" x1="${sx(Math.min(...vs))}" x2="${sx(Math.max(...vs))}" y1="${y}" y2="${y}"/>` : ""}
+          ${r.v.map((v, k) => v == null ? "" : `<circle class="pt c${series[k].color}" cx="${sx(v).toFixed(1)}" cy="${y}" r="5"/>`).join("")}</g>`; }).join("")}
+    </svg>`;
+    el.querySelector("svg").addEventListener("mousemove", (e) => {
+      const g = e.target.closest(".row"); if (!g) return P.hideTip();
+      const r = rows[+g.dataset.i];
+      P.showTip(e, `<b>${esc(r.name)}</b>${series.map((s, k) => `<div class="r"><span><i class="sw c${s.color}"></i>${esc(s.label)}</span><span>${fmt(r.v[k], m.format)}</span></div>`).join("")}`);
+    });
+    el.querySelector("svg").addEventListener("mouseleave", P.hideTip);
+  }
+
+  function scatter(el, series, o) {
+    const { W, H } = size(el, o.small ? 300 : undefined);
+    const mg = { l: 62, r: 16, t: 12, b: 40 };
+    const pts = series.flatMap((s) => s.pts.map((p) => ({ ...p, s })));
+    if (!pts.length) { el.innerHTML = `<p class="muted small">No places with all values.</p>`; return; }
+    const ext = (a) => { const lo = Math.min(...a), hi = Math.max(...a), pad = (hi - lo || Math.abs(hi) || 1) * 0.05; return [Math.min(0, lo) === 0 && lo >= 0 ? 0 : lo - pad, hi + pad]; };
+    const [x0, x1] = ext(pts.map((p) => p.x)), [y0, y1] = ext(pts.map((p) => p.y));
+    const sx = (v) => mg.l + (v - x0) / (x1 - x0) * (W - mg.l - mg.r);
+    const sy = (v) => H - mg.b - (v - y0) / (y1 - y0) * (H - mg.t - mg.b);
+    const zs = pts.map((p) => p.z).filter((v) => v != null);
+    const zlo = Math.min(...zs), zhi = Math.max(...zs);
+    const zfill = (z) => `color-mix(in oklab, var(--seq-hi) ${Math.round(15 + 85 * (z - zlo) / ((zhi - zlo) || 1))}%, var(--seq-lo))`;
+    const r = Math.max(3, Math.min(5, 600 / Math.sqrt(pts.length) / 5));
+    const inside = (lo, hi) => (v) => v >= lo - 1e-9 && v <= hi + 1e-9;
+    const xt = niceTicks(x0, x1, o.small ? 4 : 6).filter(inside(x0, x1)), yt = niceTicks(y0, y1, 5).filter(inside(y0, y1));
+    const fits = series.filter((s) => s.pts.length >= 3).map((s) => ({ s, f: Stats.ols(s.pts.map((p) => p.x), s.pts.map((p) => p.y)) }));
+    el.innerHTML = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.Y.name)} versus ${esc(o.X.name)}">
+      <defs><clipPath id="clip${el.id}"><rect x="${mg.l}" y="${mg.t}" width="${W - mg.l - mg.r}" height="${H - mg.t - mg.b}"/></clipPath></defs>
+      <g class="grid">${yt.map((v) => `<line x1="${mg.l}" x2="${W - mg.r}" y1="${sy(v)}" y2="${sy(v)}"/>`).join("")}${xt.map((v) => `<line y1="${mg.t}" y2="${H - mg.b}" x1="${sx(v)}" x2="${sx(v)}"/>`).join("")}</g>
+      ${yt.map((v) => `<text x="${mg.l - 6}" y="${sy(v) + 4}" text-anchor="end">${fmt(v, o.Y.format, true)}</text>`).join("")}
+      ${xt.map((v) => `<text x="${sx(v)}" y="${H - mg.b + 16}" text-anchor="middle">${fmt(v, o.X.format, true)}</text>`).join("")}
+      <text class="axis-title" x="${(mg.l + W - mg.r) / 2}" y="${H - 4}" text-anchor="middle">${esc(o.X.short || o.X.name)}</text>
+      <text class="axis-title" transform="translate(12 ${(mg.t + H - mg.b) / 2}) rotate(-90)" text-anchor="middle">${esc(o.Y.short || o.Y.name)}</text>
+      <g clip-path="url(#clip${el.id})">${fits.map(({ s, f }) => `<line class="trend tc${s.color}" x1="${sx(x0)}" y1="${sy(f.intercept + f.slope * x0)}" x2="${sx(x1)}" y2="${sy(f.intercept + f.slope * x1)}"/>`).join("")}</g>
+      <g>${pts.map((p, i) => `<circle class="dot c${p.s.color}${p.hl ? " pk" : ""}" data-i="${i}" cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.hl ? r + 2 : r}"${p.z != null ? ` style="fill:${zfill(p.z)}"` : ""}/>`).join("")}</g>
+    </svg>`;
+    const svg = el.querySelector("svg");
+    svg.addEventListener("mousemove", (e) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (W / rect.width), my = (e.clientY - rect.top) * (H / rect.height);
+      let best = null, bd = 144;
+      pts.forEach((p) => { const d = (sx(p.x) - mx) ** 2 + (sy(p.y) - my) ** 2; if (d < bd) { bd = d; best = p; } });
+      if (!best) return P.hideTip();
+      P.showTip(e, `<b>${esc(best.name)}</b>${series.length > 1 ? `<div class="small"><i class="sw c${best.s.color}"></i>${esc(best.s.label)}</div>` : ""}
+        <div class="r"><span>${esc(o.X.short)}</span><span>${fmt(best.x, o.X.format)}</span></div>
+        <div class="r"><span>${esc(o.Y.short)}</span><span>${fmt(best.y, o.Y.format)}</span></div>
+        ${o.Z ? `<div class="r"><span>${esc(o.Z.short)}</span><span>${fmt(best.z, o.Z.format)}</span></div>` : ""}`);
+    });
+    svg.addEventListener("mouseleave", P.hideTip);
+  }
+
+  function lastCommon(lists) {
+    if (!lists.length) return null;
+    const common = lists.reduce((a, b) => a.filter((y) => b.includes(y)));
+    return common[common.length - 1] || null;
+  }
+
+  window.CardsView = { render };
+})();

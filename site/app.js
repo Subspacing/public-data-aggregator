@@ -83,7 +83,7 @@
     const raw = location.hash.replace(/^#\/?/, "");
     const [view, q] = raw.split("?");
     const params = Object.fromEntries(new URLSearchParams(q || ""));
-    return { view: view || "compare", params };
+    return { view: view || "cards", params };
   }
   function setHash(view, params, replace) {
     const q = new URLSearchParams(params).toString();
@@ -98,7 +98,11 @@
       if (view === "catalog") renderCatalog(params);
       else if (view === "import") renderImport(params);
       else if (view === "about") renderAbout();
-      else await renderCompare(params);
+      else if (view === "compare") await renderCompare(params);
+      else {
+        if (!window.CardsView) await new Promise((r) => addEventListener("DOMContentLoaded", r, { once: true }));
+        await window.CardsView.render(app, params);
+      }
     } catch (e) {
       console.error(e);
       app.innerHTML = `<div class="card"><h2>Something went wrong</h2><p class="muted">${esc(e.message)}</p></div>`;
@@ -233,12 +237,12 @@
     const dir = r > 0 ? "higher" : "lower";
     const lc = (m) => { const t = m.short || m.name; return /^[A-Z][A-Z]/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1); };
     const xn = lc(X), yn = lc(Y);
-    let summary = Math.abs(r) < 0.1
-      ? `Across ${pts.length.toLocaleString()} ${LEVEL_PLURAL[lvl]}${scope}, there's almost no linear relationship between ${esc(xn)} and ${esc(yn)}.`
-      : `Across ${pts.length.toLocaleString()} ${LEVEL_PLURAL[lvl]}${scope}, places with higher ${esc(xn)} tend to have <b>${dir} ${esc(yn)}</b>. That's ${Stats.strength(r)} ${r > 0 ? "positive" : "negative"} relationship.`;
+    let summary = `Across ${pts.length.toLocaleString()} ${LEVEL_PLURAL[lvl]}${scope}: ` + plainLink(r, esc(xn), esc(yn));
     if (C) {
-      summary += ` After adjusting for ${esc(lc(C))}, it's <b>${Stats.strength(pr).replace(/^a /, "")}</b> (r = ${pr.toFixed(2)})` +
-        (Math.abs(r) >= 0.1 && Math.abs(pr) < Math.abs(r) * 0.6 ? `, so much of the link runs through ${esc(lc(C))}.` : ".");
+      const cn = esc(lc(C));
+      summary += Math.abs(r) >= 0.1 && Math.abs(pr) < Math.abs(r) * 0.6
+        ? ` Much of that goes away once ${cn} is taken into account, so ${cn} explains a lot of it.`
+        : Math.abs(pr) >= 0.1 ? ` The pattern still holds after taking ${cn} into account.` : ` After taking ${cn} into account, there's no clear link left.`;
     }
     const yearTxt = (m, y) => (m.levels[lvl] && Object.keys(m.levels[lvl]).length > 1 ? ` (${y})` : ` (${y})`);
     const suggest = !C && metaOf("median_household_income") && metaOf("poverty_rate") && p.x !== "poverty_rate" && p.y !== "poverty_rate"
@@ -248,7 +252,7 @@
       <div class="stack">
         <div class="card stack">
           <p class="summary">${summary}</p>
-          <div class="headline">
+          <div class="headline detail">
             <div class="stat"><div class="k">Correlation (r)</div><div class="v">${r.toFixed(2)}</div><div class="s">${pFmt(pv)}</div></div>
             <div class="stat"><div class="k">Rank correlation (ρ)</div><div class="v">${rho.toFixed(2)}</div><div class="s">less sensitive to outliers</div></div>
             ${C ? `<div class="stat"><div class="k">Adjusted r</div><div class="v">${pr.toFixed(2)}</div><div class="s">holding ${esc(lc(C))} fixed</div></div>` : ""}
@@ -260,7 +264,8 @@
             <span class="grow"></span>
             <button id="tbl">Show table</button>${EMBED ? "" : `<button id="csv">Download CSV</button>`}<button id="copy">Copy CSV</button></div>
           <div id="tablebox" hidden></div>
-          <p class="small muted">Correlation shows how two measures move together, not what causes what.${droppedLog ? ` ${droppedLog} zero or negative values left out of the log scale.` : ""}</p>
+          <p class="small muted">This shows how two measures move together across places, not what causes what.${droppedLog ? ` ${droppedLog} zero or negative values left out of the log scale.` : ""}</p>
+          ${detailsToggle()}
         </div>
         <div class="two">
           ${[["x-axis", X, xYear], ["y-axis", Y, yYear]].concat(C ? [["adjusted for", C, cYear]] : []).map(([role, m, y]) => metricCard(role, m, y)).join("")}
@@ -761,6 +766,44 @@
       </div>`;
     if (crime && !S.metrics.crime_violent_rate) getMetric("crime_violent_rate").then(() => { if (parseHash().view === "about") renderAbout(); }).catch(() => {});
   }
+
+  // ---------- plain-language helpers ----------
+  // "Places with more X usually have higher Y" instead of "r = 0.54"
+  function plainLink(r, xName, yName) {
+    const a = Math.abs(r);
+    if (!isFinite(r) || a < 0.1) return `There's no clear link between ${xName} and ${yName}.`;
+    const dir = r > 0 ? "higher" : "lower";
+    if (a < 0.3) return `Places with higher ${xName} tend to have slightly ${dir} ${yName}, but it's a loose pattern with lots of exceptions.`;
+    if (a < 0.5) return `Places with higher ${xName} tend to have ${dir} ${yName}, though plenty of places buck the trend.`;
+    if (a < 0.7) return `Places with higher ${xName} usually have ${dir} ${yName}.`;
+    return `Places with higher ${xName} almost always have ${dir} ${yName}.`;
+  }
+  // 1,926 per 100k -> "about 1 in 52 people"
+  function oneIn(rate) {
+    if (!rate || rate <= 0) return "";
+    const n = 1e5 / rate;
+    if (n < 1.5) return "";
+    const r = n < 20 ? Math.round(n) : n < 200 ? Math.round(n / 5) * 5 : n < 2000 ? Math.round(n / 50) * 50 : Math.round(n / 500) * 500;
+    return `about 1 for every ${r.toLocaleString()} people`;
+  }
+  let showDetails = false;
+  try { showDetails = localStorage.getItem("ds.details") === "1"; } catch (e) {}
+  document.body.classList.toggle("details", showDetails);
+  function detailsToggle() {
+    return `<label class="toggle details-toggle"><input type="checkbox" class="dt"${showDetails ? " checked" : ""}> Show the numbers behind this</label>`;
+  }
+  document.addEventListener("change", (e) => {
+    if (!e.target.classList?.contains("dt")) return;
+    showDetails = e.target.checked;
+    document.body.classList.toggle("details", showDetails);
+    document.querySelectorAll("input.dt").forEach((i) => (i.checked = showDetails));
+    try { localStorage.setItem("ds.details", showDetails ? "1" : "0"); } catch (err) {}
+  });
+
+  // ---------- shared with cards.js ----------
+  window.PDA = { S, EMBED, $, esc, fmt, getJSON, getMetric, metricList, metaOf, sourceOf, placeName, setHash, parseHash,
+                 showTip, hideTip, download, LEVEL_LABEL, LEVEL_PLURAL, pickYear,
+                 plainLink, oneIn, detailsToggle };
 
   // ---------- boot ----------
   async function boot() {
