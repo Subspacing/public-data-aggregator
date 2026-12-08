@@ -16,7 +16,18 @@ Rules:
 - Only pick groups when the question mentions them (for example "white", "men", "Catholic", "farming").
 - Counties go in "counties" as "Name County, State", not in cards.
 - If nothing in the catalogue fits, return {"cards": [], "counties": [], "say": "what is missing, in plain words"}.
-- "say" describes what the page will show, in plain words, with no numbers.`;
+- "say" describes what the page will show, in plain words, with no numbers.
+- Always look up every place name and every group word in the question and include its catalogue id. A question that names Oregon needs p.41 in "cards". One that says "white" needs the White group id. Do not return only the topic.
+
+Examples (ids come from the catalogue you are given):
+Question: How do Oregon's college graduates compare to other states?
+{"cards": ["t.college_degree_share", "p.41", "p.us", "p.53", "p.06"], "counties": [], "say": "College degree share in Oregon next to the U.S., Washington and California."}
+Question: white vs black violent crime in Texas
+{"cards": ["t.crime_violent_rate", "g.race.white", "g.race.black", "p.48"], "counties": [], "say": "Violent crime in Texas, with White and Black shown separately."}
+Question: Do farming states have more violent crime?
+{"cards": ["t.crime_violent_rate", "t.gdp_industry_share", "g.industry.farming"], "counties": [], "say": "Violent crime next to how much of each state's economy is farming."}
+Question: home values in Multnomah County
+{"cards": ["t.zillow_home_value"], "counties": ["Multnomah County, Oregon"], "say": "Home values in Multnomah County."}`;
 
 function parse(text) {
   const m = String(text || "").match(/\{[\s\S]*\}/);
