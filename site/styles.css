@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --bg: #f1f7fd;
   --surface-1: #ffffff;
   --surface-2: #e8f1fb;
@@ -235,3 +235,28 @@ header, .site-header { border-bottom: 3px solid var(--accent); box-shadow: 0 2px
 .export-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; padding-top: 10px; border-top: 1px dashed var(--border); }
 
 .site-foot { text-align: center; padding: 28px 16px 36px; margin-top: 24px; color: var(--text-secondary); font-size: .9rem; border-top: 1px solid var(--border); }
+
+/* ---------- round 3: white page, black text, cobalt card areas, blue Places/Years ---------- */
+:root { color-scheme: only light; --bg: #ffffff; --text-primary: #000000; --text-secondary: #1a1a1a; --text-muted: #2b2b2b; --cobalt: #0047ab; }
+html, body { background: #ffffff !important; color: #000; }
+header.top { background: #fff; }
+.hero { background: #f3f8ff; }
+.hero h1 { color: #000; }
+nav a, nav a.active, nav a:hover { color: #000; }
+.secbtn { color: #000; background: #fff; border: 1px solid #fff; border-radius: 8px; padding: 8px 10px; margin: 14px 0 8px; }
+.secbtn:hover { background: #eef4ff; }
+.secbtn .plus { color: #000; border-color: #000; }
+#browse, .hand-wrap { background: var(--cobalt); border-radius: 14px; padding: 12px 16px 16px; border: 0; }
+.hand-wrap { padding: 14px 16px; }
+.hand-wrap > .muted, .hand-wrap > p { background: #fff; color: #000; border-radius: 8px; padding: 8px 12px; margin: 0; }
+.deck > h2 { display: inline-block; background: #fff; color: #000; border-radius: 8px; padding: 4px 14px; margin: 10px 0 0; font-size: 1.05rem; }
+.deck > p.muted { background: #fff; color: #000; border-radius: 8px; padding: 6px 12px; display: inline-block; }
+.secbar .chip, .hand-wrap .chip { background: #fff; color: #000; border-color: #fff; }
+.dcard { background: #fff; color: #000; }
+.dcard.k-place, .dcard.k-time { background: #cfe3ff; border-color: #8db8f0; }
+.dcard.k-place .kind, .dcard.k-time .kind { color: #0b3f7f; }
+.dcard .sub, .dcard .src, .dcard .x { color: #1a1a1a; }
+svg.chart text { fill: #000; }
+.outcome, .outcome.card { background: #fff; color: #000; }
+.muted, .small.muted { color: #2b2b2b; }
+.hand > p, .hand > .muted { background: #fff; color: #000; border-radius: 8px; padding: 8px 12px; margin: 0; }
