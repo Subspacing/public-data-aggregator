@@ -46,6 +46,7 @@ export async function onRequestPost({ request, env }) {
     } catch (e) { errs.push(`${model}: ${String(e && e.message || e).slice(0, 160)}`); }
   }
   if (!out) return Response.json({ error: "ai_failed", detail: errs.join(" || ").slice(0, 500) }, { status: 502 });
+  if (body.debug) return Response.json({ raw: out, known: known.size, len: catalogue.length });
   const ids = [...new Set((Array.isArray(out.cards) ? out.cards : []).map(String).filter((id) => known.has(id)))].slice(0, 12);
   const counties = (Array.isArray(out.counties) ? out.counties : []).map(String).slice(0, 4);
   return Response.json({ cards: ids, counties, say: String(out.say || "").slice(0, 300) }, { headers: { "cache-control": "no-store" } });
