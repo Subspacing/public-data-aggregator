@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: turn a plain-English question into a set of cards.
 // Uses Cloudflare Workers AI (free daily allowance, no outside account). The model only PICKS cards from the
 // list the page sends; it never writes numbers, and every id it returns is checked against that list.
-const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct"];
+const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct-fp8"];
 
 const SYSTEM = `You help people explore U.S. public data on a website made of "cards". You will get a question and a catalogue of cards.
 Pick the cards that answer the question. Reply with ONLY a JSON object, no other text:
@@ -35,16 +35,17 @@ export async function onRequestPost({ request, env }) {
   if (q.length < 3 || !catalogue) return Response.json({ error: "Bad request" }, { status: 400 });
   const known = new Set([...catalogue.matchAll(/^([tpgy]\.[^|\s]+)\|/gm)].map((x) => x[1]));
   const messages = [{ role: "system", content: SYSTEM }, { role: "user", content: `Catalogue (id|label|extra):\n${catalogue}\n\nQuestion: ${q}` }];
-  let out = null, lastErr = "";
+  let out = null; const errs = [];
   for (const model of MODELS) {
     try {
       const r = await env.AI.run(model, { messages, max_tokens: 400, temperature: 0 });
-      out = parse(r.response ?? r.result?.response ?? (typeof r === "string" ? r : ""));
+      const text = r?.response ?? r?.result?.response ?? r?.choices?.[0]?.message?.content ?? (typeof r === "string" ? r : "");
+      out = parse(typeof text === "string" ? text : JSON.stringify(text));
       if (out) break;
-      lastErr = "unreadable answer";
-    } catch (e) { lastErr = String(e && e.message || e); }
+      errs.push(`${model}: unreadable answer: ${JSON.stringify(r).slice(0, 160)}`);
+    } catch (e) { errs.push(`${model}: ${String(e && e.message || e).slice(0, 160)}`); }
   }
-  if (!out) return Response.json({ error: "ai_failed", detail: lastErr.slice(0, 200) }, { status: 502 });
+  if (!out) return Response.json({ error: "ai_failed", detail: errs.join(" || ").slice(0, 500) }, { status: 502 });
   const ids = [...new Set((Array.isArray(out.cards) ? out.cards : []).map(String).filter((id) => known.has(id)))].slice(0, 12);
   const counties = (Array.isArray(out.counties) ? out.counties : []).map(String).slice(0, 4);
   return Response.json({ cards: ids, counties, say: String(out.say || "").slice(0, 300) }, { headers: { "cache-control": "no-store" } });
