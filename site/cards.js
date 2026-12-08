@@ -190,6 +190,8 @@
         <div class="hero">
           <h1>Compare public data, side by side</h1>
           <p class="muted">Data Splicer pulls U.S. public data (crime, housing, income, health and more) from government sources and lines it up by place and year, so you can see how things relate. Every dataset, group, place and year is a card. Click a few cards below, such as a topic like <b>Violent crime</b> and a place like <b>Texas</b>, and the comparison appears on its own. Click a picked card to remove it.</p>
+          <form id="askf" class="askbar"><input id="ask" type="text" maxlength="300" autocomplete="off" placeholder="Or just ask, e.g. How do Oregon's college graduates compare to other states?" aria-label="Ask a question"><button class="primary" id="askgo">Ask</button></form>
+          <div id="askmsg" class="small" aria-live="polite"></div>
           <div id="interp"></div>
         </div>
         <div class="hand-head"><h2>Your cards</h2><span class="small muted">The comparison updates by itself whenever you add or remove a card. Click a card to remove it.</span></div>
@@ -227,6 +229,53 @@
       if (b) { const sec = b.closest(".sec"); setSec(sec, !sec.querySelector(".secbody").hidden); }
     });
     app.querySelector("#interp").addEventListener("click", onPick);
+
+    // ---- ask a question in plain English ----
+    const askMsg = app.querySelector("#askmsg");
+    if (P._askNote) { askMsg.innerHTML = P._askNote; P._askNote = ""; }
+    const catalogueText = () => {
+      const line = (c, extra) => `${c.id}|${c.label}|${extra || ""}`;
+      return [
+        ...CARDS.filter((c) => c.kind === "topic").map((c) => line(c, `${c.subject}${c.src ? " " + c.src.split("·").pop().trim() : ""}`)),
+        ...CARDS.filter((c) => c.kind === "group").map((c) => line(c, c.sub)),
+        ...CARDS.filter((c) => c.kind === "place" && !c.county).map((c) => line(c, c.sub)),
+        line(CARDS.find((c) => c.id === "y.all"), "all years"),
+      ].join("\n");
+    };
+    const goCards = (ids, note) => {
+      P._askNote = note || "";
+      P.setHash("cards", { c: ids.join(",") });
+      if (!ids.length) { askMsg.innerHTML = note || ""; P._askNote = ""; }
+    };
+    app.querySelector("#askf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = app.querySelector("#ask").value.trim();
+      if (text.length < 3) return;
+      const btn = app.querySelector("#askgo");
+      btn.disabled = true; btn.textContent = "Thinking…"; askMsg.textContent = "";
+      let ids = [], note = "";
+      try {
+        const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: text, catalogue: catalogueText() }) });
+        if (!r.ok) throw new Error("unavailable");
+        const j = await r.json();
+        ids = j.cards.filter((id) => cardById(id));
+        for (const name of j.counties || []) {
+          const n = name.toLowerCase().replace(/\s+/g, " ").trim();
+          const hit = CARDS.find((c) => c.county && c.label.toLowerCase() === n) || CARDS.find((c) => c.county && c.label.toLowerCase().startsWith(n.split(",")[0].replace(/ county$/, "")) && n.includes(c.label.split(", ")[1]?.toLowerCase() || "~"));
+          if (hit && !ids.includes(hit.id)) ids.push(hit.id);
+        }
+        note = j.say ? `<span class="ask-say">${esc(j.say)}</span>` : "";
+      } catch (err) {
+        // the AI helper isn't available: fall back to matching key words
+        ids = interpret(text, []).filter((x) => x.cards.length === 1).map((x) => x.cards[0].id);
+        note = ids.length
+          ? `<span class="ask-say">The question helper isn't switched on yet, so I matched key words instead. Check the cards below, and add or remove any.</span>`
+          : `<span class="ask-say">I couldn't match that to any cards. Try pairing a topic with a place, for example "college degree Oregon".</span>`;
+      }
+      btn.disabled = false; btn.textContent = "Ask";
+      if (!ids.length) { note = note || `<span class="ask-say">Nothing in the data matches that yet.</span>`; askMsg.innerHTML = note; return; }
+      goCards(ids, note);
+    });
 
     const drawSearch = () => {
       const text = q.value.trim();
@@ -487,16 +536,23 @@
       return { p, level, fips, name: P.placeName(level, fips) };
     }).filter(Boolean);
     if (!panels.length) return { html: `<h2>${title}</h2><div class="card-note">${esc(m.short)} isn't available for those places.</div>` };
-
-    const allYears = [...new Set(series.flatMap((s) => panels.flatMap((pn) => metaYears(meta, s.group, pn.level))))].sort();
+    // the whole U.S. can ride along as one more line (states combined)
+    const usPick = ctx.places.find((p) => p.level === "us");
+    const usCache = new Map();
+    if (usPick && hasLevel(meta, "state")) {
+      panels.push({ p: usPick, level: "us", fips: "us", name: "United States" });
+      series.forEach((s) => usCache.set(s.group || null, placeSeries(m, meta, s.group, usPick)));
+    }
+    const cell = (s, pn, y) => (pn.level === "us" ? usCache.get(s.group || null)?.[y] : vals(m, s.group, pn.level, y)[pn.fips]);
+    const allYears = [...new Set(series.flatMap((s) => panels.flatMap((pn) => (pn.level === "us" ? metaYears(meta, s.group, "state") : metaYears(meta, s.group, pn.level)))))].sort();
     const yrs = ctx.years.length ? allYears.filter((y) => ctx.years.includes(y)) : allYears;
     // with several places and no groups, color by place on one chart; with groups, one panel per place
     let lineSets;
     if (panels.length > 1 && !series[0].group) {
-      lineSets = [{ title: "", lines: panels.map((pn, i) => ({ label: pn.name, color: i + 1, pts: yrs.map((y) => [y, vals(m, null, pn.level, y)[pn.fips]]) })) }];
+      lineSets = [{ title: "", lines: panels.map((pn, i) => ({ label: pn.name, color: i + 1, pts: yrs.map((y) => [y, cell({ group: null }, pn, y)]) })) }];
       series = panels.map((pn, i) => ({ label: pn.name, color: i + 1 }));
     } else {
-      lineSets = panels.map((pn) => ({ title: panels.length > 1 ? pn.name : "", lines: series.map((s) => ({ label: s.label, color: s.color, pts: yrs.map((y) => [y, vals(m, s.group, pn.level, y)[pn.fips]]) })) }));
+      lineSets = panels.map((pn) => ({ title: panels.length > 1 ? pn.name : "", lines: series.map((s) => ({ label: s.label, color: s.color, pts: yrs.map((y) => [y, cell(s, pn, y)]) })) }));
     }
     const latest = summarizeLatest(lineSets, m);
     const single = yrs.length <= 1;
