@@ -392,6 +392,7 @@
         <p class="small muted">Official public data, downloaded straight from each publisher and lined up by place and year. Nothing is estimated by this site except the rates and averages described in the notes.</p></div>
       <details class="notes"><summary>About this data (${notes.length} notes)</summary>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join("")}</details></div>`;
     html.after && html.after(box);
+    window.PDAExport && window.PDAExport.attach(box.querySelector(".outcome"));
     box.style.minHeight = "";
     box.querySelectorAll(".seg [data-view]").forEach((b) => (b.onclick = () => {
       const q = { c: hand.map((c) => c.id).join(",") };
@@ -838,6 +839,7 @@
     const yf = (v, compact) => (isIdx ? `${v >= 100 ? "+" : ""}${(v - 100).toFixed(0)}%` : fmt(v, m.format, compact));
     const xs = [...new Set(lines.flatMap((l) => l.pts.map((p) => p[0])))].sort();
     if (!xs.length) { el.innerHTML = `<p class="muted small">No data.</p>`; return; }
+    el._exp = lines.flatMap((l) => l.pts.filter((p) => (p[2] ?? p[1]) != null).map((p) => [l.label, p[0], isIdx ? p[2] : p[1], isIdx ? Math.round(p[1] * 100) / 100 : ""]));
     const allv = lines.flatMap((l) => l.pts.map((p) => p[1])).filter((v) => v != null);
     const ymax = o.range ? o.range[1] : ymaxShared || Math.max(...allv, o.ref ?? -Infinity);
     let ymin = 0;
@@ -877,6 +879,7 @@
   function barChart(el, lines, m) {
     const rows = lines.map((l) => ({ label: l.label, color: l.color, v: l.pts.find((p) => p[1] != null)?.[1] })).filter((r) => r.v != null);
     const max = Math.max(...rows.map((r) => r.v), 0) || 1;
+    el._exp = rows.map((r) => [r.label, "", r.v, ""]); el.classList.add("bars-wrap");
     el.innerHTML = `<div class="bars">${rows.map((r) => `<div class="bar-row"><span class="bl">${esc(r.label)}</span>
       <span class="track"><span class="bar c${r.color}" style="width:${(r.v / max * 100).toFixed(1)}%"></span></span><span class="bv">${fmt(r.v, m.format)}</span></div>`).join("")}</div>`;
   }
@@ -888,6 +891,7 @@
     const xt = niceTicks(0, Math.max(...all) * 1.05);
     const x1 = xt[xt.length - 1] || 1;
     const sx = (v) => mg.l + v / x1 * (W - mg.l - mg.r);
+    el._exp = rows.filter((r) => !r.gap).flatMap((r) => r.v.map((v, k) => (v == null ? null : [series[k].label, r.name, v, ""])).filter(Boolean));
     el.innerHTML = `<svg class="chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ranking">
       <g class="grid">${xt.map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${mg.t - 6}" y2="${H - 4}"/>`).join("")}</g>
       ${xt.map((v) => `<text x="${sx(v)}" y="${mg.t - 10}" text-anchor="middle">${fmt(v, m.format, true)}</text>`).join("")}
