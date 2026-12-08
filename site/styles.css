@@ -233,3 +233,5 @@ header, .site-header { border-bottom: 3px solid var(--accent); box-shadow: 0 2px
 .card, .stat, .dcard { box-shadow: 0 1px 3px rgba(20, 80, 143, .08); }
 .secbtn { color: #14508f; border-bottom-color: #bcd6f0; }
 .export-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 2px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+.site-foot { text-align: center; padding: 28px 16px 36px; margin-top: 24px; color: var(--text-secondary); font-size: .9rem; border-top: 1px solid var(--border); }
