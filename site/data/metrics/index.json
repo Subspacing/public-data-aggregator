@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T17:52:11+00:00",
+  "generated": "2026-12-09T21:29:43+00:00",
   "metrics": [
     {
       "description": "Average adjusted gross income reported on individual tax returns.",
@@ -1076,7 +1076,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Arson: offenses known to police per 100,000 residents, by calendar year.",
@@ -1139,7 +1139,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Aggravated assault (an attack causing serious injury or using a weapon): offenses known to police per 100,000 residents, by calendar year.",
@@ -1203,7 +1203,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Burglary (breaking into a building to commit a crime): offenses known to police per 100,000 residents, by calendar year.",
@@ -1268,7 +1268,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Motor vehicle theft: offenses known to police per 100,000 residents, by calendar year.",
@@ -1336,7 +1336,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Aggravated assaults with a gun per 100,000 residents, by calendar year.",
@@ -1365,7 +1365,7 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Murders with a gun per 100,000 residents, by calendar year.",
@@ -1396,7 +1396,7 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Violent crimes involving a gun per 100,000 residents, by calendar year.",
@@ -1430,7 +1430,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Robberies with a gun per 100,000 residents, by calendar year.",
@@ -1461,7 +1461,7 @@
         "holdup"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Of murders, rapes, robberies and aggravated assaults reported to police, the percent where a gun was involved.",
@@ -1492,7 +1492,7 @@
         "shooting"
       ],
       "unit": "%",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Violent crimes involving a knife per 100,000 residents, by calendar year.",
@@ -1522,7 +1522,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Murder and non-negligent manslaughter: offenses known to police per 100,000 residents, by calendar year.",
@@ -1587,7 +1587,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "People reported as offenders in violent incidents, per 100,000 residents, by calendar year.",
@@ -1728,7 +1728,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -1795,7 +1795,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Rape: offenses known to police per 100,000 residents, by calendar year.",
@@ -1861,7 +1861,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Robbery (taking property by force or threat): offenses known to police per 100,000 residents, by calendar year.",
@@ -1926,7 +1926,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Larceny-theft (theft without force, like shoplifting or stealing from cars): offenses known to police per 100,000 residents, by calendar year.",
@@ -1991,7 +1991,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Victims of violent incidents reported to police, per 100,000 residents, by calendar year.",
@@ -2131,7 +2131,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:09+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Murder, rape, robbery and aggravated assault offenses known to police, per 100,000 residents, by calendar year.",
@@ -2198,7 +2198,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-09T17:52:10+00:00"
+      "updated": "2026-12-09T21:29:42+00:00"
     },
     {
       "description": "Adults ever told they have depression, age-adjusted percent of adults.",
