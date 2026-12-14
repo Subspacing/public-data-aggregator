@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T10:33:36+00:00",
+  "generated": "2026-12-14T11:42:00+00:00",
   "metrics": [
     {
       "description": "Average adjusted gross income reported on individual tax returns.",
@@ -29,7 +29,125 @@
         "money"
       ],
       "unit": "USD per return",
-      "updated": "2026-12-07T10:54:28+00:00"
+      "updated": "2026-12-14T11:41:01+00:00"
+    },
+    {
+      "description": "The air quality index on a typical day: 0\u201350 is good, 51\u2013100 moderate, above 100 unhealthy for some.",
+      "format": "number",
+      "groups": {},
+      "id": "air_quality_median",
+      "levels": {
+        "county": [
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "state": [
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "name": "Air quality index (median day)",
+      "per_group_note": "",
+      "short": "Air pollution (AQI)",
+      "source": "epa-airdata",
+      "tags": [
+        "air",
+        "quality",
+        "pollution",
+        "smog",
+        "aqi",
+        "environment"
+      ],
+      "unit": "AQI",
+      "updated": "2026-12-14T11:41:12+00:00"
     },
     {
       "description": "Total precipitation (rain plus melted snow) over the year, in inches.",
@@ -207,7 +325,7 @@
         "climate"
       ],
       "unit": "inches per year",
-      "updated": "2026-12-07T10:54:57+00:00"
+      "updated": "2026-12-14T11:41:17+00:00"
     },
     {
       "description": "Average air temperature over the year, in degrees Fahrenheit.",
@@ -385,7 +503,7 @@
         "cold"
       ],
       "unit": "\u00b0F",
-      "updated": "2026-12-07T10:54:57+00:00"
+      "updated": "2026-12-14T11:41:17+00:00"
     },
     {
       "description": "Adults who binge drink, age-adjusted percent of adults.",
@@ -412,7 +530,7 @@
         "drinking"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Number of bank branches per 10,000 residents.",
@@ -440,7 +558,7 @@
         "branches"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:24+00:00"
+      "updated": "2026-12-14T11:40:55+00:00"
     },
     {
       "description": "Number of bars & taverns per 10,000 residents.",
@@ -469,7 +587,7 @@
         "drinking"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:21+00:00"
+      "updated": "2026-12-14T11:40:51+00:00"
     },
     {
       "description": "Number of casinos per 10,000 residents.",
@@ -496,7 +614,7 @@
         "gambling"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:27+00:00"
+      "updated": "2026-12-14T11:40:59+00:00"
     },
     {
       "description": "Number of convenience stores per 10,000 residents.",
@@ -525,7 +643,7 @@
         "store"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:11+00:00"
+      "updated": "2026-12-14T11:40:46+00:00"
     },
     {
       "description": "Number of fast-food restaurants per 10,000 residents.",
@@ -554,7 +672,7 @@
         "takeout"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:19+00:00"
+      "updated": "2026-12-14T11:40:50+00:00"
     },
     {
       "description": "Number of grocery stores & supermarkets per 10,000 residents.",
@@ -583,7 +701,7 @@
         "food"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:10+00:00"
+      "updated": "2026-12-14T11:40:45+00:00"
     },
     {
       "description": "Number of gyms & fitness centers per 10,000 residents.",
@@ -611,7 +729,7 @@
         "exercise"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:26+00:00"
+      "updated": "2026-12-14T11:40:59+00:00"
     },
     {
       "description": "Number of liquor stores per 10,000 residents.",
@@ -641,7 +759,7 @@
         "wine"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:17+00:00"
+      "updated": "2026-12-14T11:40:47+00:00"
     },
     {
       "description": "Number of pharmacies & drug stores per 10,000 residents.",
@@ -670,7 +788,7 @@
         "stores"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:22+00:00"
+      "updated": "2026-12-14T11:40:52+00:00"
     },
     {
       "description": "Number of churches & religious organizations per 10,000 residents.",
@@ -699,7 +817,7 @@
         "worship"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:25+00:00"
+      "updated": "2026-12-14T11:40:58+00:00"
     },
     {
       "description": "Number of sit-down restaurants per 10,000 residents.",
@@ -726,7 +844,7 @@
         "dining"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:18+00:00"
+      "updated": "2026-12-14T11:40:49+00:00"
     },
     {
       "description": "Number of sporting goods stores (including gun shops) per 10,000 residents.",
@@ -758,7 +876,7 @@
         "hunting"
       ],
       "unit": "per 10k residents",
-      "updated": "2026-12-07T10:54:23+00:00"
+      "updated": "2026-12-14T11:40:54+00:00"
     },
     {
       "description": "Share of households with a broadband internet subscription of any type.",
@@ -798,7 +916,7 @@
         "connectivity"
       ],
       "unit": "% of households",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Share of adults 25 and older with at least a bachelor's degree.",
@@ -850,7 +968,7 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Average one-way travel time to work, for workers who don't work from home.",
@@ -908,7 +1026,7 @@
         "driving"
       ],
       "unit": "minutes one way",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Motor vehicle crash deaths per 100,000 residents.",
@@ -937,7 +1055,7 @@
         "driving"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Arrests for all offenses per 100,000 residents, by calendar year, scaled up for agencies that didn't report.",
@@ -1076,7 +1194,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Arson: offenses known to police per 100,000 residents, by calendar year.",
@@ -1139,7 +1257,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Aggravated assault (an attack causing serious injury or using a weapon): offenses known to police per 100,000 residents, by calendar year.",
@@ -1203,7 +1321,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Burglary (breaking into a building to commit a crime): offenses known to police per 100,000 residents, by calendar year.",
@@ -1268,7 +1386,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Motor vehicle theft: offenses known to police per 100,000 residents, by calendar year.",
@@ -1336,7 +1454,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Aggravated assaults with a gun per 100,000 residents, by calendar year.",
@@ -1365,7 +1483,7 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Murders with a gun per 100,000 residents, by calendar year.",
@@ -1396,7 +1514,7 @@
         "shooting"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Violent crimes involving a gun per 100,000 residents, by calendar year.",
@@ -1430,7 +1548,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Robberies with a gun per 100,000 residents, by calendar year.",
@@ -1461,7 +1579,7 @@
         "holdup"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Of murders, rapes, robberies and aggravated assaults reported to police, the percent where a gun was involved.",
@@ -1492,7 +1610,7 @@
         "shooting"
       ],
       "unit": "%",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Violent crimes involving a knife per 100,000 residents, by calendar year.",
@@ -1522,7 +1640,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Murder and non-negligent manslaughter: offenses known to police per 100,000 residents, by calendar year.",
@@ -1587,7 +1705,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "People reported as offenders in violent incidents, per 100,000 residents, by calendar year.",
@@ -1728,7 +1846,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Burglary, larceny-theft, motor vehicle theft and arson offenses known to police, per 100,000 residents, by calendar year.",
@@ -1795,7 +1913,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Rape: offenses known to police per 100,000 residents, by calendar year.",
@@ -1861,7 +1979,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Robbery (taking property by force or threat): offenses known to police per 100,000 residents, by calendar year.",
@@ -1926,7 +2044,7 @@
         "violent"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Larceny-theft (theft without force, like shoplifting or stealing from cars): offenses known to police per 100,000 residents, by calendar year.",
@@ -1991,7 +2109,7 @@
         "property"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Victims of violent incidents reported to police, per 100,000 residents, by calendar year.",
@@ -2131,7 +2249,7 @@
         "fbi"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:33+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Murder, rape, robbery and aggravated assault offenses known to police, per 100,000 residents, by calendar year.",
@@ -2198,7 +2316,7 @@
       "source": "fbi-cde",
       "tags": [],
       "unit": "per 100k residents",
-      "updated": "2026-12-14T10:33:34+00:00"
+      "updated": "2026-12-14T11:42:00+00:00"
     },
     {
       "description": "Adults ever told they have depression, age-adjusted percent of adults.",
@@ -2224,7 +2342,7 @@
         "health"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Adults with diabetes, age-adjusted percent of adults.",
@@ -2251,7 +2369,7 @@
         "sugar"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Share of residents (not in institutions) with a hearing, vision, mental, walking, self-care or independent-living difficulty.",
@@ -2289,7 +2407,7 @@
         "disabled"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Number of separate federal disaster or emergency declarations covering the area in the year.",
@@ -2370,7 +2488,7 @@
         "declarations"
       ],
       "unit": "declarations",
-      "updated": "2026-12-07T10:55:04+00:00"
+      "updated": "2026-12-14T11:41:50+00:00"
     },
     {
       "description": "Share of tax returns claiming the EITC, a credit for low- and moderate-income workers.",
@@ -2402,7 +2520,7 @@
         "taxes"
       ],
       "unit": "% of tax returns",
-      "updated": "2026-12-07T10:54:28+00:00"
+      "updated": "2026-12-14T11:41:01+00:00"
     },
     {
       "description": "Deaths from firearms (homicides, suicides and accidents together) per 100,000 residents.",
@@ -2433,7 +2551,7 @@
         "guns"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Share of residents living in census tracts USDA flags as low-income and low-access at 1 mile (urban) / 10 miles (rural), the usual 'food desert' definition.",
@@ -2454,7 +2572,7 @@
       "source": "usda-ers-lram",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T10:53:23+00:00"
+      "updated": "2026-12-14T11:40:16+00:00"
     },
     {
       "description": "Share of residents who lacked adequate access to food in the past year.",
@@ -2481,7 +2599,7 @@
         "food"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Share of residents living more than 1 mile (urban) or 10 miles (rural) from a supermarket, supercenter or large grocery store.",
@@ -2502,7 +2620,7 @@
       "source": "usda-ers-lram",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T10:53:23+00:00"
+      "updated": "2026-12-14T11:40:16+00:00"
     },
     {
       "description": "Share of residents who are low-income and live more than 1 mile (urban) or 10 miles (rural) from a supermarket.",
@@ -2523,7 +2641,7 @@
       "source": "usda-ers-lram",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T10:53:23+00:00"
+      "updated": "2026-12-14T11:40:16+00:00"
     },
     {
       "description": "Share of residents born outside the United States (citizens and non-citizens).",
@@ -2581,7 +2699,7 @@
         "abroad"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Gross domestic product: the value of everything produced in the area in a year.",
@@ -2661,7 +2779,7 @@
         "business"
       ],
       "unit": "USD",
-      "updated": "2026-12-07T10:53:30+00:00"
+      "updated": "2026-12-14T11:40:20+00:00"
     },
     {
       "description": "How much of the area's economic output comes from each industry.",
@@ -3956,7 +4074,7 @@
         "business"
       ],
       "unit": "% of GDP",
-      "updated": "2026-12-07T10:53:30+00:00"
+      "updated": "2026-12-14T11:40:20+00:00"
     },
     {
       "description": "GDP divided by population. Places with lots of commuters or headquarters can look high.",
@@ -4035,7 +4153,7 @@
         "wealth"
       ],
       "unit": "USD per person",
-      "updated": "2026-12-07T10:53:30+00:00"
+      "updated": "2026-12-14T11:40:20+00:00"
     },
     {
       "description": "Adults with coronary heart disease, age-adjusted percent of adults.",
@@ -4061,7 +4179,7 @@
         "cardiac"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Adults with high blood pressure, age-adjusted percent of adults.",
@@ -4088,7 +4206,7 @@
         "heart"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Share of adults 25 and older with a high school diploma, GED or more.",
@@ -4141,7 +4259,7 @@
         "schooling"
       ],
       "unit": "% of adults 25+",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Deaths by homicide per 100,000 residents.",
@@ -4168,7 +4286,7 @@
         "deaths"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Adults with no leisure-time physical activity, age-adjusted percent of adults.",
@@ -4196,7 +4314,7 @@
         "fitness"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Average number of years a person born now can expect to live, given current death rates.",
@@ -4223,7 +4341,7 @@
         "longevity"
       ],
       "unit": "years",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Half of residents are older than this, half younger.",
@@ -4281,7 +4399,7 @@
         "aging"
       ],
       "unit": "years",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Median value of owner-occupied housing units as reported by owners (ACS B25077).",
@@ -4332,7 +4450,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T10:53:11+00:00"
+      "updated": "2026-12-14T11:36:29+00:00"
     },
     {
       "description": "Median household income in the past 12 months (ACS B19013).",
@@ -4640,7 +4758,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T10:53:11+00:00"
+      "updated": "2026-12-14T11:36:29+00:00"
     },
     {
       "description": "Adults with frequent mental distress, age-adjusted percent of adults.",
@@ -4667,7 +4785,7 @@
         "stress"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Share of residents 5 and older who speak a language other than English at home.",
@@ -4710,7 +4828,7 @@
         "speak"
       ],
       "unit": "% of residents 5+",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Adults with obesity, age-adjusted percent of adults.",
@@ -4737,7 +4855,7 @@
         "bmi"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Drug overdose deaths per 100,000 residents.",
@@ -4765,7 +4883,7 @@
         "deaths"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "All income residents receive (wages, business income, investments, Social Security and other benefits) divided by population.",
@@ -4905,7 +5023,7 @@
         "money"
       ],
       "unit": "USD per person",
-      "updated": "2026-12-07T10:53:30+00:00"
+      "updated": "2026-12-14T11:40:20+00:00"
     },
     {
       "description": "Total population (ACS table B01003).",
@@ -5300,7 +5418,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "people",
-      "updated": "2026-12-07T10:53:11+00:00"
+      "updated": "2026-12-14T11:36:29+00:00"
     },
     {
       "description": "Share of people below the federal poverty line (ACS B17001).",
@@ -5608,7 +5726,7 @@
       "source": "census-acs",
       "tags": [],
       "unit": "%",
-      "updated": "2026-12-07T10:53:11+00:00"
+      "updated": "2026-12-14T11:36:29+00:00"
     },
     {
       "description": "Years of potential life lost before age 75, per 100,000 residents (age-adjusted).",
@@ -5636,7 +5754,7 @@
         "mortality"
       ],
       "unit": "years lost per 100k",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Primary care physicians per 100,000 residents.",
@@ -5666,7 +5784,7 @@
         "access"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
     },
     {
       "description": "Share of residents who are adherents of congregations in each religious tradition.",
@@ -5796,7 +5914,7 @@
         "muslim"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T10:55:12+00:00"
+      "updated": "2026-12-14T11:41:55+00:00"
     },
     {
       "description": "Share of residents who are adherents of a congregation (any faith).",
@@ -5825,7 +5943,7 @@
         "worship"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-07T10:55:12+00:00"
+      "updated": "2026-12-14T11:41:55+00:00"
     },
     {
       "description": "Share of occupied homes that are rented rather than owned.",
@@ -5882,7 +6000,7 @@
         "rent"
       ],
       "unit": "% of households",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Share of all households that are a same-sex married or unmarried couple.",
@@ -5914,7 +6032,7 @@
         "partners"
       ],
       "unit": "% of households",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Adults sleeping less than 7 hours, age-adjusted percent of adults.",
@@ -5939,7 +6057,7 @@
         "tired"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Adults who smoke, age-adjusted percent of adults.",
@@ -5966,7 +6084,7 @@
         "tobacco"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-07T10:53:38+00:00"
+      "updated": "2026-12-14T11:40:40+00:00"
     },
     {
       "description": "Suicide deaths per 100,000 residents (age-adjusted).",
@@ -5993,7 +6111,127 @@
         "deaths"
       ],
       "unit": "per 100k residents",
-      "updated": "2026-12-07T10:54:08+00:00"
+      "updated": "2026-12-14T11:40:41+00:00"
+    },
+    {
+      "description": "Share of days when air was unhealthy at least for sensitive groups (AQI over 100).",
+      "format": "percent",
+      "groups": {},
+      "id": "unhealthy_air_days_share",
+      "levels": {
+        "county": [
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "state": [
+          "1980",
+          "1981",
+          "1982",
+          "1983",
+          "1984",
+          "1985",
+          "1986",
+          "1987",
+          "1988",
+          "1989",
+          "1990",
+          "1991",
+          "1992",
+          "1993",
+          "1994",
+          "1995",
+          "1996",
+          "1997",
+          "1998",
+          "1999",
+          "2000",
+          "2001",
+          "2002",
+          "2003",
+          "2004",
+          "2005",
+          "2006",
+          "2007",
+          "2008",
+          "2009",
+          "2010",
+          "2011",
+          "2012",
+          "2013",
+          "2014",
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ]
+      },
+      "name": "Days with unhealthy air",
+      "per_group_note": "",
+      "short": "Unhealthy air days",
+      "source": "epa-airdata",
+      "tags": [
+        "air",
+        "quality",
+        "pollution",
+        "smog",
+        "unhealthy",
+        "wildfire",
+        "smoke",
+        "environment"
+      ],
+      "unit": "% of days",
+      "updated": "2026-12-14T11:41:12+00:00"
     },
     {
       "description": "Share of residents (not in institutions) without health insurance.",
@@ -6033,7 +6271,7 @@
         "coverage"
       ],
       "unit": "% of residents",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Share of civilian adults (18+) who are military veterans.",
@@ -6091,7 +6329,7 @@
         "members"
       ],
       "unit": "% of adults",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Share of presidential votes for the Democratic candidate.",
@@ -6129,7 +6367,7 @@
         "politics"
       ],
       "unit": "% of votes",
-      "updated": "2026-12-07T10:55:14+00:00"
+      "updated": "2026-12-14T11:41:57+00:00"
     },
     {
       "description": "Share of presidential votes for the Republican candidate.",
@@ -6167,7 +6405,7 @@
         "politics"
       ],
       "unit": "% of votes",
-      "updated": "2026-12-07T10:55:14+00:00"
+      "updated": "2026-12-14T11:41:57+00:00"
     },
     {
       "description": "Share of workers 16 and older who usually work from home.",
@@ -6225,7 +6463,7 @@
         "telework"
       ],
       "unit": "% of workers",
-      "updated": "2026-12-08T19:24:10+00:00"
+      "updated": "2026-12-14T11:40:11+00:00"
     },
     {
       "description": "Zillow Home Value Index for all homes (single-family, condo, co-op), mid-tier, smoothed and seasonally adjusted. Annual average of monthly values.",
@@ -6294,7 +6532,7 @@
       "source": "zillow-research",
       "tags": [],
       "unit": "USD",
-      "updated": "2026-12-07T10:53:19+00:00"
+      "updated": "2026-12-14T11:40:13+00:00"
     }
   ]
 }
