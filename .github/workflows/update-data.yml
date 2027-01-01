@@ -7,6 +7,10 @@ on:
         description: "Sources to run (space-separated: census census_extra zillow usda bea health jobs environment society fbi). Blank = all."
         required: false
         default: ""
+      max_requests:
+        description: "FBI requests to make this run (blank = the normal ~2,700). Use a small number, like 60, for a quick test."
+        required: false
+        default: ""
   schedule:
     # Crime data is rate-limited, so the FBI step runs every 4 hours until coverage is complete.
     # (Each data commit triggers a Cloudflare Pages build; this keeps it near 190 builds a month.)
@@ -48,6 +52,7 @@ jobs:
           FBI_API_KEY: ${{ secrets.FBI_API_KEY }}
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
           FBI_PRIORITY_STATES: ${{ vars.FBI_PRIORITY_STATES }}
+          FBI_MAX_REQUESTS: ${{ github.event.inputs.max_requests }}
           BLS_CONTACT_EMAIL: ${{ vars.BLS_CONTACT_EMAIL }}
         run: python pipeline/run.py ${{ steps.pick.outputs.sources }}
       - name: Commit data
