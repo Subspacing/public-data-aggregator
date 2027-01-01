@@ -82,7 +82,14 @@ class Api:
                 self.budget.exhausted = True
                 raise StopIteration
             if e.code in (401, 403):
-                raise SystemExit(f"FBI API rejected the key (HTTP {e.code}). Check the FBI_API_KEY secret.")
+                # one forbidden path (for example a year the FBI hasn't released for that endpoint) is not a bad key
+                self.forbidden = getattr(self, "forbidden", 0) + 1
+                log(f"  forbidden (HTTP {e.code}): {path} {params or ''}")
+                if self.forbidden >= 6 and self.budget.used <= self.forbidden + 3:
+                    raise SystemExit(f"FBI API rejected the key (HTTP {e.code}). Check the FBI_API_KEY secret.")
+                if self.forbidden >= 40:
+                    raise SystemExit(f"FBI API keeps answering HTTP {e.code}; stopping. Check the FBI_API_KEY secret.")
+                return None
             return self._failed(path, f"HTTP {e.code}")
         except Exception as e:  # timeouts, resets: skip this item, retry it next run
             return self._failed(path, type(e).__name__)
