@@ -40,7 +40,7 @@ STATE_OFFENSES = {"HOM": ("murder", "Murder", "Murder and non-negligent manslaug
                   "ARS": ("arson", "Arson", "Arson", "arson fire")}
 FIRST_YEAR = 2019          # police agencies (county roll-ups)
 STATE_FIRST_YEAR = 1985    # state totals go back much further
-LAST_YEAR = dt.date.today().year - 1
+LAST_YEAR = dt.date.today().year - 1   # refined at run time by _pick_last_year(): the FBI publishes a year well after it ends
 MIN_COVERAGE = 0.85
 SKIP_TYPES = re.compile(r"state police|university|college|tribal|federal|other state|other$", re.I)
 FBI_DIR = CACHE / "fbi"
@@ -166,8 +166,28 @@ def _stale(entry, days):
     return (dt.datetime.now(dt.timezone.utc) - t).days >= days
 
 
+def _pick_last_year(key):
+    """Newest year the FBI API actually has. Asking for a year it hasn't published is answered with HTTP 403,
+    which looks like a bad key (this broke every run on 1 January 2027)."""
+    global LAST_YEAR
+    off = list(OFFENSES)[0]
+    for y in range(dt.date.today().year - 1, dt.date.today().year - 5, -1):
+        try:
+            resp = http_json(f"{BASE}/summarized/state/CA/{off}?from=01-{y}&to=12-{y}",
+                             headers={"X-Api-Key": key, "Accept": "application/json"}, retries=1, timeout=60)
+            if resp:
+                LAST_YEAR = y
+                log(f"[fbi] newest published year: {y}")
+                return
+        except Exception as e:
+            log(f"  {y}: not available from the FBI yet ({e})")
+        time.sleep(4)
+    log(f"[fbi] couldn't confirm the newest year; using {LAST_YEAR}")
+
+
 def run():
     key = os.environ.get("FBI_API_KEY") or "DEMO_KEY"
+    _pick_last_year(key)
     # ~970 requests/hour (under the 1,000/hour limit) for up to ~2.8 hours per run
     default_budget = 2700 if key != "DEMO_KEY" else 40
     budget = Budget(int(os.environ.get("FBI_MAX_REQUESTS") or default_budget))
